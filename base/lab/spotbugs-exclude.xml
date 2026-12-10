@@ -3,6 +3,13 @@
      Ejemplo (no activo):
      <Match><Class name="~.*\.dto\..*"/><Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/></Match>   registros/DTO inmutables por diseño -->
 <FindBugsFilter>
+  <!-- El aviso en parse corresponde a String.equals sobre scopes públicos read/write.
+       La autenticación compara los digests con MessageDigest.isEqual fuera de este método. -->
+  <Match>
+    <Class name="com.logistpulse.lab.security.ApiKeyRegistry"/>
+    <Method name="parse" params="java.lang.String" returns="com.logistpulse.lab.security.ApiKeyRegistry"/>
+    <Bug pattern="UNSAFE_HASH_EQUALS"/>
+  </Match>
   <!-- Los records y DTO de transporte exponen sus campos por contrato; el ruido de EI_EXPOSE_REP no es una vulnerabilidad aquí. -->
   <Match>
     <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>

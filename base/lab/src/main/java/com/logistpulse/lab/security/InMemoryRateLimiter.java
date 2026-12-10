@@ -8,7 +8,7 @@ import java.util.function.LongSupplier;
  * y como respaldo cuando Redis no responde. Con varias instancias del lab hay que usar
  * {@link RedisRateLimiter}: la cubeta debe ser compartida o cada réplica dejaría pasar su propia ráfaga.
  */
-public class InMemoryRateLimiter implements RateLimiter {
+public final class InMemoryRateLimiter implements RateLimiter {
 
     private static final int MAX_BUCKETS = 10_000;
 
