@@ -20,6 +20,8 @@
   <properties>
     <java.version>21</java.version>
     <jacoco.version>0.8.12</jacoco.version>
+    <!-- CVE-2026-54291: first fixed pgJDBC release in the 42.7 series. -->
+    <postgresql.version>42.7.12</postgresql.version>
   </properties>
 
   <dependencies>
