@@ -20,12 +20,18 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 
 /**
- * Despacho multi-parada. Cada prueba usa SU robot (el contexto H2 se comparte entre pruebas).
+ * Despacho multi-parada con una base H2 nueva por prueba.
  * Plano: origen (0,0); pasillo superior y=0 con costo 1 por celda -> (3,0)=3, (6,0)=6. Ciclo (3,0),(6,0) = 3+3+6 = 12.
  */
-@SpringBootTest(properties = "lab.outbox.interval-ms=3600000")
+@SpringBootTest(properties = {
+    "lab.outbox.interval-ms=3600000",
+    "spring.datasource.url=jdbc:h2:mem:trip-service-test",
+    "spring.jpa.hibernate.ddl-auto=create-drop"
+})
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class TripServiceTest {
 
     @Autowired TripService trips;
