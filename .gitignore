@@ -1,0 +1,21 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+audit.jsonl
+target/
+*.log
+zap-out/
+agent-extras.txt
+
+# Entornos locales, dependencias y credenciales
+.env.*
+!.env.example
+.venv/
+venv/
+node_modules/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
