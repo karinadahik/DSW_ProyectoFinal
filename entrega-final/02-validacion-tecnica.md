@@ -72,3 +72,9 @@ En GitHub, el job `build-test` repitió **48/48**, confirmó JaCoCo y terminó `
 Con la imagen reconstruida, la batería HTTP conjunta (DSM y gateway) aprobó **36/36** y el humo final **26/26**, salidas 0. Volvieron a pasar autenticación, permisos, correlación y recuperación; 429 en 40/60 solicitudes directas y 52/60 por Kong. Maven verify completo con todos los cambios aprobó **48/48** y conservó la puerta JaCoCo. Sus logs se guardaron en `base/lab/target/fase-final-verify.log` y `base/lab/target/fase-final-maven.log`.
 
 En Actions, el build y JaCoCo aprobaron y CodeQL terminó en verde. Los fallos de Trivy en imágenes y el hallazgo Actuator de Semgrep quedan detallados junto con sus enlaces en la [auditoría](04-auditoria-pipeline.md).
+
+## Última iteración técnica
+
+- Maven aprobó las 48 pruebas y la comprobación JaCoCo tras la actualización de Spring Boot. Las imágenes parcheadas arrancaron localmente.
+- DSM y gateway aprobaron **36/36** y seguridad-smoke **26/26**, incluidos 401, 403 y 429. ZAP pasivo completó su plan de tres peticiones y registró una alerta baja por la cabecera `Server`.
+- Actuator respondió 404 para métricas, info y Prometheus en el puerto principal. `/readyz` respondió UP y Prometheus confirmó `up=1` en `api:8081` con 14 series de LOGISTPULSE. Véase la [auditoría del pipeline](04-auditoria-pipeline.md).

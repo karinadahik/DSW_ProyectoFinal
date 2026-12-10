@@ -111,3 +111,27 @@ La primera verificación en GitHub del bloque Java (`7b165e3`) aprobó [Maven](h
 - El único hallazgo Semgrep restante es la exposición Actuator de `info,metrics,prometheus` en `application.properties:25`, confirmado por SARIF. Mantener la observabilidad interna tiene justificación operativa. Para liberar, aislar la interfaz de administración y volver a verificar el control. La regla permanece bloqueante. [Job Semgrep](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48621227467/job/149419739025) · [SARIF](https://api.github.com/repos/karinadahik/DSW_ProyectoFinal/code-scanning/analyses/2368313885)
 
 Los hallazgos de imágenes y la fase activa de ZAP permanecen pendientes. Esta iteración no actualizó indiscriminadamente imágenes o dependencias ajenas a JDBC. Se recomienda conservar detenida la liberación hasta tratar hallazgos críticos y cumplir las condiciones de la tabla. La rama `main` conserva la línea base.
+
+## Última iteración técnica
+
+| Causa raíz en Trivy | Evidencia anterior | Corrección aplicada |
+|---|---|---|
+| Paquetes Ubuntu en la imagen Java | 4 HIGH de glibc | Se actualizaron los paquetes instalados desde los repositorios de la misma distribución. En el contenedor, `libc-bin` quedó en `2.43-2ubuntu2.8`. |
+| Bibliotecas Java gestionadas por el BOM | 22 hallazgos (16 HIGH y 6 CRITICAL) en Jackson 2/3, RabbitMQ AMQP, Netty y Tomcat | Spring Boot 4.1.3 conserva la línea 4.1 y resuelve Jackson 2.21.8/3.1.8, AMQP 5.37.1, Netty 4.2.20.Final y Tomcat 11.0.27. Se conservó JDBC 42.7.12. [BOM de Maven Central](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-dependencies/4.1.3/spring-boot-dependencies-4.1.3.pom) |
+| Paquetes Debian en la imagen del agente | 9 HIGH, asociados a glibc, OpenSSL y zstd | Conserva Python 3.12. Se comprobaron `libc-bin` 2.41-12+deb13u6, OpenSSL 3.5.10-1~deb13u1 y `libzstd1` 1.5.7+dfsg-1+deb13u1 en ejecución. |
+
+**Actuator.** En Compose solo se exponen `health,prometheus` dentro de la red compartida en el puerto de gestión 8081, sin publicación al host. `/readyz` conserva la comprobación de disponibilidad, base de datos y disco en el puerto principal. Los puertos host de Prometheus y Grafana escuchan en loopback. Se verificaron 404 para métricas, info y Prometheus en el puerto 8080, `up=1` para `api:8081` y 14 series `logistpulse_*`. El código de la consola se mantuvo. En Compose, los enlaces directos a Actuator quedan fuera del acceso público y las métricas se consultan en Prometheus o Grafana desde localhost.
+
+El SARIF de la primera revisión de este bloque confirmó que desapareció el hallazgo Actuator. Mostró un aviso por canalizar curl a Python para leer JSON en el E2E. Se cambió a archivo temporal y se conservó la aserción de scrape. [SARIF del primer intento](https://api.github.com/repos/karinadahik/DSW_ProyectoFinal/code-scanning/analyses/2369153536)
+
+**Aceptación acotada al laboratorio.** ZAP pasivo volvió a señalar una alerta baja por información de versión en la cabecera `Server` (dos respuestas). Se conserva como riesgo conocido de la demostración y debe reevaluarse antes de exponer el entorno. ZAP activo sigue sin ejecución. El informe pasivo se guardó localmente en `zap-out/ultima-zap-pasivo.json`.
+
+Se comprobó por ascendencia que la rama común incluye `7b5d63d` (QA) y `b4dd771` (DevSecOps y evidencias), y excluye `2a10cc5` (contrato incompatible). Las condiciones previas de liberación para Redis, deriva, deduplicación, identidad del aprobador y reversa siguen aplicando.
+
+### Resultado de CI y dictamen
+
+- Trivy de ambas imágenes aprobó con los filtros HIGH/CRITICAL y las puertas originales. Maven repitió 48/48 y JaCoCo aprobó en el runner. [CI Lab](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48639770983) · [Trivy del agente](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48640125837/job/149487086896)
+- Semgrep informó **0 hallazgos**. SpotBugs, Bandit, pip-audit y Trivy del repositorio también aprobaron. La revisión de dependencias se activa por PR. [SAST](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48640125837)
+- CodeQL aprobó ambos lenguajes. [CodeQL](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48640125834)
+
+El [E2E de DSM](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48640124991) aprobó el arranque, el scrape interno, el smoke y el contrato HTTP. La recomendación es someter la rama a revisión humana para integración en main. La liberación sigue sujeta a las condiciones operativas documentadas y a completar ZAP activo.
