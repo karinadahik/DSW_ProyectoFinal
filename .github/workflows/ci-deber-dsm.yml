@@ -39,9 +39,10 @@ jobs:
           docker compose logs api; exit 1
       - name: Verificar scrape interno
         run: |
+          report="$RUNNER_TEMP/prometheus-scrape.json"
           for i in $(seq 1 15); do
-            if curl -fsS --get 'http://localhost:9090/api/v1/query' --data-urlencode 'query=up{job="logistpulse-api"}' |
-              python3 -c 'import json,sys; assert any(r["value"][1] == "1" for r in json.load(sys.stdin)["data"]["result"])'; then
+            if curl -fsS --get 'http://localhost:9090/api/v1/query' --data-urlencode 'query=up{job="logistpulse-api"}' -o "$report" &&
+              python3 -c 'import json,sys; assert any(r["value"][1] == "1" for r in json.load(open(sys.argv[1]))["data"]["result"])' "$report"; then
               exit 0
             fi
             sleep 2
