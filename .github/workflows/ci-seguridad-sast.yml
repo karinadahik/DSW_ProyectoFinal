@@ -86,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Bloquea: vulnerabilidades CRITICAL/HIGH con corrección disponible (pom.xml, pyproject, requirements) y SECRETOS.
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scanners: vuln,secret
@@ -101,7 +101,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         with: {sarif_file: trivy-repo.sarif, category: trivy-repo}
       # Informativo (no bloquea): Dockerfiles y docker-compose mal configurados (root, sin healthcheck, etc.)
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           severity: CRITICAL,HIGH,MEDIUM
@@ -116,7 +116,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with: {context: base/agent, push: false, load: true, tags: 'logistpulse-agent:ci'}
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: logistpulse-agent:ci
           severity: CRITICAL,HIGH

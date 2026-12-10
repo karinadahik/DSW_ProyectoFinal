@@ -48,7 +48,7 @@ jobs:
           load: true
           tags: logistpulse-lab:ci
       # Cadena de suministro: falla si la imagen trae vulnerabilidades CRITICAL/HIGH con corrección disponible
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: logistpulse-lab:ci
           severity: CRITICAL,HIGH
