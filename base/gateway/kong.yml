@@ -1,6 +1,6 @@
 # Gateway / API manager de LOGISTPULSE (Kong en modo DB-less: la configuración es ESTE archivo, versionado en git).
 # Punto único de entrada :8000. Publica las APIs con URL versionada y aplica, ANTES de llegar al servicio:
-#   identidad (key-auth) -> permisos (acl: read/write) -> límite de tasa por consumidor -> correlación (X-Request-Id).
+#   normalización de X-Request-Id, identidad (key-auth), permisos (acl: read/write) y límite de tasa por consumidor.
 # Las claves de abajo son de DESARROLLO (las mismas que usa el lab en el perfil docker). Fuera del aula se rotan.
 # Contrato ↔ gateway: ver contracts/catalog.yaml (sección gateway) y contracts/tests/test_gateway.py (detecta desvíos).
 _format_version: "3.0"
@@ -83,6 +83,18 @@ services:
 
 # Plugins globales (todas las rutas)
 plugins:
+  - name: pre-function
+    config:
+      access:
+        - |
+          local header = "X-Request-Id"
+          local id = kong.request.get_header(header)
+          if id and #id >= 8 and #id <= 64 and id:match("^[A-Za-z0-9._%-]+$") then
+            kong.service.request.set_header(header, id)
+          else
+            -- correlation-id genera un UUID y lo reutiliza en la respuesta.
+            kong.service.request.clear_header(header)
+          end
   - name: correlation-id
     config: {header_name: X-Request-Id, generator: uuid, echo_downstream: true}
   - name: request-size-limiting
