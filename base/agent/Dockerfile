@@ -1,4 +1,7 @@
 FROM python:3.12-slim
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 LP_BIND=0.0.0.0
 WORKDIR /app
 COPY pyproject.toml .

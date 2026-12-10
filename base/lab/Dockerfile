@@ -10,7 +10,10 @@ RUN mvn -B -q -DskipTests package
 # ---- Etapa 2: ejecutar ----
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-RUN useradd --system --no-create-home appuser
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --no-create-home appuser
 COPY --from=build /build/target/app.jar app.jar
 # no ejecutar como root
 USER appuser
