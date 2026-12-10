@@ -5,7 +5,7 @@ scrape_configs:
   - job_name: logistpulse-api
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets: ["api:8080"]
+      - targets: ["api:8081"]
 
   # Agente de despacho (base/agent). Solo responde si se levantó con `make up-agent`.
   - job_name: logistpulse-agent

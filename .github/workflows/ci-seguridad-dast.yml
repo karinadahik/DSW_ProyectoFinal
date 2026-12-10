@@ -52,7 +52,7 @@ jobs:
         env: {LAB_RATE_BURST: '100000', LAB_RATE_REFILL: '100000'}
         run: |
           docker compose up -d --force-recreate --no-deps api
-          for i in $(seq 1 60); do curl -fs http://localhost:8080/actuator/health >/dev/null && exit 0; sleep 3; done
+          for i in $(seq 1 60); do curl -fs http://localhost:8080/readyz >/dev/null && exit 0; sleep 3; done
           docker compose logs api; exit 1
 
       - name: Fase 2 · OWASP ZAP API scan (fleet-orders y dispatch-decision)

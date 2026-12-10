@@ -55,7 +55,7 @@ jobs:
         run: |
           test -n "$STAGING_URL" || { echo "Defina la variable STAGING_URL del environment staging"; exit 1; }
           for i in $(seq 1 12); do
-            curl -fsS "$STAGING_URL/actuator/health" && exit 0
+            curl -fsS "$STAGING_URL/readyz" && exit 0
             sleep 10
           done
           echo "Health check fallido: ver estrategia de reversa"; exit 1

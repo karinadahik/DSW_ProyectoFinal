@@ -5,7 +5,7 @@
 @apiKey = lab-dev-dispatcher-key
 
 ### Salud
-GET {{host}}/actuator/health
+GET {{host}}/readyz
 X-Api-Key: {{apiKey}}
 
 ### Flota
@@ -91,7 +91,7 @@ POST {{host}}/api/robots/5/charge
 X-Api-Key: {{apiKey}}
 
 ### Métricas Prometheus
-GET {{host}}/actuator/prometheus
+GET http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22logistpulse-api%22%7D
 X-Api-Key: {{apiKey}}
 
 ### Inventario / reposición / packing

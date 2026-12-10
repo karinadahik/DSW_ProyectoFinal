@@ -29,13 +29,12 @@
           }
         ],
         "url": {
-          "raw": "{{host}}/actuator/health",
+          "raw": "{{host}}/readyz",
           "host": [
             "{{host}}"
           ],
           "path": [
-            "actuator",
-            "health"
+            "readyz"
           ]
         }
       },

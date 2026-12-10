@@ -28,7 +28,7 @@ def lab_up():
     if not LAB:
         pytest.skip("LAB_URL no definido")
     try:
-        call("GET", "/actuator/health")
+        call("GET", "/readyz")
     except Exception as exc:  # noqa: BLE001
         pytest.skip(f"lab no disponible: {exc}")
 

@@ -53,9 +53,9 @@ scripts/smoke.sh              # prueba de humo
 
 | Servicio | Puerto | Notas |
 |---|---|---|
-| API + consola | 8080 | `/` consola, `/api/**` REST, `/actuator/**` |
-| Grafana | 3001 | dashboard *LOGISTPULSE · Operaciones* ya provisionado (acceso anónimo) |
-| Prometheus | 9090 | scrape de `api:8080/actuator/prometheus` |
+| API + consola | 8080 | `/` consola, `/api/**` REST y chequeo `/readyz` |
+| Grafana | 3001 | dashboard *LOGISTPULSE · Operaciones* en localhost |
+| Prometheus | 9090 | UI en localhost y scrape de `api:8081/actuator/prometheus` por la red de Compose |
 | RabbitMQ | 15672 | consola, usuario `guest` / `guest` |
 | WireMock | 9091 | transportista simulado, admin en `/__admin` |
 

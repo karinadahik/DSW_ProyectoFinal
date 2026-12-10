@@ -12,7 +12,7 @@ code() { curl -s -o /dev/null -w '%{http_code}' ${KEY_ARGS[@]+"${KEY_ARGS[@]}"} 
 expect() { [ "$1" = "$2" ] && echo "   ok ($1)" || { echo "   FALLO: esperaba $2 y obtuve $1"; exit 1; }; }
 
 say "1. Salud"
-expect "$(code "$HOST/actuator/health")" 200
+expect "$(code "$HOST/readyz")" 200
 
 say "2. Ruta A* (0,0) -> (11,7)"
 curl -s ${KEY_ARGS[@]+"${KEY_ARGS[@]}"} "$HOST/api/routes?toX=11&toY=7" | head -c 300; echo
@@ -38,8 +38,5 @@ sleep 1; curl -s ${KEY_ARGS[@]+"${KEY_ARGS[@]}"} "$HOST/api/orders/1" | head -c 
 
 say "9. Entregar pedido 1 (si ya está IN_TRANSIT)"
 code -X POST -H "$J" -d '{"to":"DELIVERED"}' "$HOST/api/orders/1/transitions"; echo
-
-say "10. Métricas del laboratorio"
-curl -s ${KEY_ARGS[@]+"${KEY_ARGS[@]}"} "$HOST/actuator/prometheus" | grep -E '^logistpulse_' | head -20
 
 echo; echo "Smoke test terminado."

@@ -46,7 +46,7 @@ Entregable sugerido: tu repositorio con los cambios + un `INFORME.md` corto con 
 ## Parte 5 · Rutas A*, Redis y métricas (40 min)
 
 1. Con el plano de la consola, compara una ruta que atraviesa la zona congestionada con una que la rodea.
-2. Modo B: pide dos veces la misma ruta y observa `logistpulse_route_plan_seconds_count` en `/actuator/prometheus`. ★ ¿Por qué solo sube la primera vez? Comprueba la clave con `docker compose exec redis redis-cli keys '*'`.
+2. Modo B: pide dos veces la misma ruta y consulta `logistpulse_route_plan_seconds_count` en Prometheus (localhost:9090). ★ ¿Por qué solo sube la primera vez? Comprueba la clave con `docker compose exec redis redis-cli keys '*'`.
 3. Cambia el costo de la zona congestionada de 5 a 2 en `WarehouseGrid` y actualiza `AStarPathfinderTest`. ★ ¿Sigue siendo admisible la heurística Manhattan? ¿Y si el costo mínimo fuera 0,5?
 4. Reto: añade diagonales (8 vecinos) con costo √2 y adapta la heurística.
 5. Reto: la caché nunca se invalida. ¿Qué ocurre si cambia el plano? Diseña la estrategia (TTL, versión del plano en la clave, `@CacheEvict`).
@@ -79,7 +79,7 @@ Entregable sugerido: tu repositorio con los cambios + un `INFORME.md` corto con 
    - `docker compose stop rabbitmq` → despacha → `docker compose start rabbitmq`
    - `docker compose stop redis` → pide rutas
    - `docker compose stop carrier-mock` → despacha
-   - `docker compose stop db` → `GET /actuator/health`
+   - `docker compose stop db` → `GET /readyz`
 4. Añade al dashboard un panel de latencia p95 de `http_server_requests` (activa `management.metrics.distribution.percentiles-histogram.http.server.requests=true`).
 5. ★ Define 3 SLOs (disponibilidad del despacho, latencia p95, tiempo máximo en `DISPATCHED`) y escribe la consulta PromQL de cada uno.
 6. Reto: añade `logistpulse_orders_by_status` (gauge por estado) y una alerta "AMR libres = 0 durante 1 minuto".
@@ -99,7 +99,7 @@ Elige **uno** y documéntalo con un ADR (Architecture Decision Record):
 
 - **Flyway** en lugar de `ddl-auto=update`, con una restricción `CHECK` que garantice la invariante de la Parte 4.
 - **Reasignación**: si un AMR baja de 10 % de batería en misión, reasigna el pedido a otro AMR por evento.
-- **Seguridad**: protege `/api/**` con una clave de API y deja `/actuator/health` público.
+- **Seguridad**: protege `/api/**` con una clave de API y deja `/readyz` público.
 - **Puente a 3D**: exporta la ruta A* como JSON para animarla en un gemelo digital (p. ej. Unreal Engine).
 
 ## Rúbrica orientativa
