@@ -77,13 +77,13 @@ Reflexión completa sobre el Deber 3 en la página anexa. [Reflexión](08-reflex
 
 ## Evidencia de la demostración
 
-Grabada en video contra el stack local (lab, Kong y Postgres en Docker). Comandos en el guion del video; resultados originales en la [validación técnica](02-validacion-tecnica.md).
+Grabada en video contra el stack local (lab, Kong y Postgres en Docker), desde datos limpios. La [validación técnica](02-validacion-tecnica.md) del 10 de diciembre obtuvo el mismo comportamiento con otros pedidos y costos.
 
 | Prueba | Predicho | Observado |
 |---|---|---|
-| `POST /api/v1/trips` dos veces con la misma `Idempotency-Key` | 201 y luego 200; batería descontada una vez | **201 → 200**, mismo viaje; AMR-02 de 90 a 84 y se mantuvo en 84; un viaje y un evento Outbox |
-| Viaje sin batería suficiente (pedidos 6 y 7) | 409 sin efectos parciales | **409**; AMR-05 conservó 15 %; pedidos en `CREATED`; cero eventos Outbox |
-| `security_smoke.py` contra Kong y el servicio | 401, 403, 429 y `X-Request-Id` válido | **26/26** tras normalizar la correlación en Kong |
+| `POST /api/v1/trips` dos veces con la misma `Idempotency-Key` | 201 y luego 200; batería descontada una vez | **201 → 200**, mismo viaje (ID 1); AMR-02 de 90 % a 70 % una sola vez (costo 20); un viaje con la clave y un evento Outbox |
+| Viaje sin batería suficiente (AMR-05, dos pedidos) | 409 sin efectos parciales | **409** (costo 36 con 15 % y reserva 20 %); AMR-05 conservó 15 %; pedidos en `CREATED`; ningún viaje ni evento Outbox nuevo |
+| `security_smoke.py` contra Kong y el servicio | 401, 403, 429 y `X-Request-Id` válido | 401 sin clave, 403 con clave de lectura, 429 en ráfaga; humo **26/26** |
 | Cambio incompatible de OpenAPI (PR #19) | CI lo rechaza | Check `contratos` en rojo |
 | `mvn -B verify` | Verde con JaCoCo ≥ 60 % | **48/48**, cobertura de líneas **68,43 %** |
 
