@@ -17,7 +17,7 @@
 | `sql/10_proposal_stop.sql` | **Normalización 1FN**: `order_codes[]` → tabla `agent.proposal_stop (proposal_id, stop_seq)` con PK y FK |
 | `sql/11_mart_agent.sql` | **Mart de KPIs** `mart_agent.kpis` (propuestas, tasa de aceptación, % de fallback, uso del presupuesto) |
 | `sql/12_lab_ingest.sql` | Destino de la **ingesta idempotente** `ods.lab_order` (PK = code) |
-| `sql/13_privilege_tests.sql` | **Pruebas de mínimo privilegio**: `lp_agent` intenta `DELETE/UPDATE` y debe recibir `insufficient_privilege` |
+| `sql/16_privilege_tests.sql` | **Pruebas de mínimo privilegio**: `lp_agent` intenta `DELETE/UPDATE` y debe recibir `insufficient_privilege` |
 | `sql/14_inventory_chain.sql` · `15_inventory_seed.sql` | **Inventario → reposición → packing**: `inv.sku`, `stock_level`, `stock_movement` (libro de solo inserción), `purchase_order`, `packing_job/box` y vistas `mart_ops.v_stock_coverage` / `v_packing_efficiency`; datos sintéticos de 12 SKU |
 | `checks/dq_01…11` | **Data Trust Gate**: 11 controles (consistencia, oportunidad, completitud, validez, unicidad); fila devuelta = falla |
 | `lp_db/` | Adaptadores del agente (`PgPriority` con TTL, `PgSink` de auditoría) e `ingest_orders` (upsert parametrizado, commit/rollback) |
