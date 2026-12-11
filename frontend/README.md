@@ -33,6 +33,7 @@ La consola solo **lee** el lab, así que le basta la clave `viewer`. La clave co
 ## Decisiones de diseño
 - **Mismo origen y sin CORS:** el navegador solo habla con `server.py`. Así no hay que tocar el agente ni el lab Java.
 - **Proxy con lista blanca:** solo pasan `/health`, `/proposals`, `/plan` y `approve`/`reject`. `/metrics` y cualquier otra ruta reciben 404. La consola no puede ejecutar nada por su cuenta: aprobar sigue pasando por el agente, que valida la identidad y que cada aprobación se use una sola vez.
+- **Estáticos en lista blanca:** al arrancar, el servidor lee `static/` una sola vez y solo sirve esos archivos, así la URL nunca arma una ruta del disco (CodeQL `py/path-injection`). Si cambias algo en `static/`, reinicia `make frontend`.
 - Escucha solo en `127.0.0.1` (salvo que se defina `LP_BIND`). Envía CSP `script-src 'self'` y escapa todo el texto que viene de la API antes de insertarlo en el DOM.
 
 ## Limitaciones

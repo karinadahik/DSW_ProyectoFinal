@@ -38,6 +38,15 @@ AGENT_ROUTES = [
     ("POST", re.compile(r"/proposals/\w+/(approve|reject)")),
 ]
 MAX_BODY = 64 * 1024
+
+
+def _load_assets() -> dict[str, tuple[bytes, str]]:
+    """Lista blanca de la interfaz: '/ruta' -> (contenido, tipo). Se lee una vez desde static/."""
+    return {"/" + f.relative_to(STATIC).as_posix(): (f.read_bytes(), CTYPES[f.suffix])
+            for f in STATIC.rglob("*") if f.is_file() and f.suffix in CTYPES}
+
+
+ASSETS = _load_assets()
 MAX_POINTS = 64
 
 
@@ -129,14 +138,15 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- estáticos
     def _static(self, path: str):
-        rel = "index.html" if path in ("", "/") else path.lstrip("/")
-        target = (STATIC / rel).resolve()
-        if STATIC not in target.parents or not target.is_file() or target.suffix not in CTYPES:
+        # Solo se sirven archivos de ASSETS, que se arma al arrancar: la URL nunca construye una ruta de disco.
+        asset = ASSETS.get("/index.html" if path in ("", "/") else path)
+        if asset is None:
             return self._send(404, {"error": "no encontrado"})
+        body, ctype = asset
         # style 'unsafe-inline': el panel pinta barras de batería y colores con atributos style; los scripts siguen solo de 'self'.
         csp = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
                "connect-src 'self'; frame-ancestors 'none'")
-        self._send(200, target.read_bytes(), CTYPES[target.suffix], {"Content-Security-Policy": csp})
+        self._send(200, body, ctype, {"Content-Security-Policy": csp})
 
     # ---- proxy al agente
     def _agent(self, method: str, path: str):
