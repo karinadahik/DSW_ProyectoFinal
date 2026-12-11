@@ -3,7 +3,7 @@ DC = docker compose
 PSQL_DOCKER = $(DC) exec -T postgres psql -U lp -d logistpulse
 PYPATH = base/decision_lab:base/agent:deberes/teoria-computacion:deberes/bases-de-datos:deberes/desarrollo-software:deberes/diseno-sistemas
 
-.PHONY: help up up-lab up-lakehouse up-agent up-gateway up-gateway-only lakehouse-data down reset smoke agent-local \
+.PHONY: help up up-lab up-lakehouse up-agent up-gateway up-gateway-only lakehouse-data down reset smoke agent-local frontend test-frontend \
         db-apply db-check decision-lab test-decision test test-agent test-teoria test-bd test-dsm test-diseno test-contratos contratos autonomia sast sast-java sast-docker seguridad-smoke dast contraste lab-teoria db-teoria psql
 
 help:            ## Lista de objetivos
@@ -35,6 +35,9 @@ up-gateway-only: ## Igual, pero 8080/8090 dejan de publicarse: la única entrada
 agent-local:     ## Agente sin Docker en :8090 (LP_MODE=fixture por defecto). Ej.: make agent-local LP_SOLVER_PLUGIN=np_lab.plugin:build
 	PYTHONPATH=$(PYPATH) python3 -m lpagent.server
 
+frontend:        ## Consola web en :8070 (proponer/aprobar viajes sobre el plano). Necesita el agente en :8090 (make agent-local o make up-agent)
+	PYTHONPATH=base/agent python3 frontend/server.py
+
 smoke:           ## Prueba de humo del lab (necesita el lab arriba)
 	bash base/lab/scripts/smoke.sh
 
@@ -47,7 +50,7 @@ db-check:        ## Corre los controles de calidad (Data Trust Gate)
 psql:
 	$(PSQL_DOCKER)
 
-test: test-agent test-decision test-teoria test-bd test-dsm test-diseno test-contratos   ## Pruebas de la BASE de todo (todas deben pasar)
+test: test-agent test-frontend test-decision test-teoria test-bd test-dsm test-diseno test-contratos   ## Pruebas de la BASE de todo (todas deben pasar)
 
 test-contratos:  ## Pruebas de contrato (OpenAPI/AsyncAPI/JSON Schema + agente real)
 	PYTHONPATH=$(PYPATH) python3 -m pytest contracts/tests -q
@@ -91,6 +94,9 @@ autonomia:       ## Nivel de autonomía: ¿que una persona apruebe cada viaje (n
 
 test-agent:
 	cd base/agent && python3 -m pytest -q
+
+test-frontend:
+	python3 -m pytest frontend/tests -q
 
 test-decision:
 	cd base/decision_lab && python3 -m pytest -q

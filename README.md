@@ -16,6 +16,7 @@ logistpulse-proyecto-final/
 │  ├─ bases-de-datos/          SQL (1FN, mart de KPIs, ingesta, privilegios) + 11 controles de calidad (incluye inventario, reposición y packing) + panel Grafana
 │  ├─ desarrollo-software/     contrato /api/trips, actuador, pipeline CI/CD (JaCoCo, Trivy, CodeQL, staging, Dependabot)
 │  └─ diseno-sistemas/         lp_patterns: Command, Strategy, Observer, Template Method, Decorator, Adapter
+├─ frontend/                   consola web (adaptada de NestLink): plano, propuestas del agente y aprobación humana
 ├─ .github/workflows/          CI por área y CD por etiqueta vX.Y.Z
 ├─ contracts/                  API-first: OpenAPI (fleet-orders, dispatch-decision) · AsyncAPI (eventos) · JSON Schema · catálogo · línea base · validador
 ├─ docs/                       ANALISIS_INTEGRACION.md · GUIA_EXPOSICION_Y_ANALISIS.md · ARQUITECTURA_MICROSERVICIOS_API_FIRST.md (ADR-001) · API_PRODUCT_CANVAS.md
@@ -38,7 +39,7 @@ Cada deber usa solo `base/` y su carpeta: puede entregarse aunque los demás no 
 
 ## Arranque rápido
 ```bash
-make test                      # 309 pruebas (solo Python; sin Docker; incluye contratos, gateway y humo de seguridad)
+make test                      # 323 pruebas (solo Python; sin Docker; incluye contratos, gateway, consola web y humo de seguridad)
 make contratos                 # valida contratos y compatibilidad contra contracts/baseline
 make lab-teoria                # JupyterLab con el notebook de Teoría sobre el lakehouse
 make contraste OLIST=... FAVORITA=...   # contrasta supuestos con datos públicos (Kaggle, tras descargarlos)
@@ -46,6 +47,7 @@ make decision-lab              # KPIs de negocio: despachos fallidos, SLA, costo
 make cadena                    # cadena completa: inventario → pedidos → reposición → packing → despacho, una etapa a la vez
 make autonomia                 # ¿aprobar cada viaje (nivel 1) o solo los riesgosos (nivel 2)? KPIs de cada uno
 make agent-local               # agente en :8090 con datos de ejemplo, sin Docker (escucha solo en 127.0.0.1)
+make frontend                  # consola web en :8070 sobre el agente: ver el plano, proponer y aprobar viajes
 make sast                      # SAST/SCA local de Python (Bandit + pip-audit); en GitHub corre ci-seguridad-sast.yml
 curl -s -X POST localhost:8090/plan                                  # propone un viaje (no ejecuta nada)
 curl -s -X POST -H 'X-Approver: tu.nombre' localhost:8090/proposals/<id>/approve   # una persona aprueba
@@ -61,6 +63,7 @@ make seguridad-smoke           # comprueba 401/403/429 y X-Request-Id contra el 
 | API + consola del lab | http://localhost:8080 (en modo docker exige `X-Api-Key`; claves de desarrollo en `docs/SEGURIDAD_CICD.md` y `base/lab/README.md`) |
 | Gateway / API manager (perfil `gateway`) | http://localhost:8000 → `/api/v1/**`, `/decision/v1/**` |
 | Agente (`/plan`, `/proposals`, `/metrics`) | http://localhost:8090 |
+| Consola web (`make frontend`) | http://localhost:8070 |
 | Grafana lab / lakehouse | http://localhost:3001 / http://localhost:3000 (admin/admin) |
 | Prometheus · RabbitMQ · MinIO · Jupyter | :9090 · :15672 (guest/guest) · :9001 · :8888 |
 
