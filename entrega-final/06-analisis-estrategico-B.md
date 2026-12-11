@@ -1,12 +1,14 @@
-# Escenario B — Entrega diaria con controles de liberación
+# Análisis estratégico · Escenario B: velocidad frente a seguridad
 
-Documento de trabajo para el análisis estratégico de DSM. Corte de auditoría de LOGISTPULSE en `main`, commit `b4fdca3`. [Guía común](../docs/GUIA_EXPOSICION_Y_ANALISIS.md) · [Hoja de acciones DSM](../deberes/desarrollo-software/HOJA_DE_ACCIONES.md) · [Plantilla](../deberes/desarrollo-software/informe/PLANTILLA_ANALISIS.md)
+**Desarrollo de Software Moderno · Proyecto final LOGISTPULSE** · Equipo: ______ · Integrantes: ______ · Corte de evidencia: `main` en `b4fdca3` más las correcciones de CI de los PR #25 y #26.
+
+**Pregunta del escenario.** La dirección pide desplegar a diario. ¿Qué puertas se conservan, cuáles se automatizan y cuáles cuestan demasiado?
 
 ## 1. La decisión
 
 Reforzar el pipeline propio y preparar una **ventana diaria de promoción**. Cada cambio elegible puede llegar a staging sin espera manual, con un digest inmutable y evidencia de las puertas pertinentes. Producción requiere una decisión registrada por ventana, vinculada al cambio y al artefacto, y puede omitir la ventana si no hay cambios aptos. Mantener el agente en **autonomía nivel 1**. La persona que aprueba un despacho y la que autoriza una liberación cumplen funciones distintas.
 
-El flujo actual protege el código con pruebas, cobertura, contratos y análisis de seguridad. La imagen del SHA de cierre y Trivy aprobaron al repetir el job. El bootstrap de PostgreSQL quedó verificado con el ajuste de grants en fix/cierre-ci. CI BD sigue bloqueado en la ejecución de scripts y el Data Trust Gate solo quedó aprobado localmente con el orden de diagnóstico. Antes de iniciar el piloto, recuperar el E2E de CI BD y la revisión de dependencias del PR, y demostrar aprobación, identidad y reversa en un entorno controlado. La frecuencia efectiva se medirá con eventos de producción. [Auditoría de cierre y DORA](05-auditoria-cierre.md)
+El flujo actual protege el código con pruebas, cobertura, contratos y análisis de seguridad. La imagen del SHA de cierre y Trivy aprobaron al repetir el job. CI BD quedó en verde en el PR #26: inicialización de PostgreSQL, scripts del deber, **11/11** controles del Data Trust Gate y E2E del agente con mínimo privilegio. Falta fusionarlo en `main`. La revisión de dependencias del PR sigue roja porque el repositorio no tiene activado el grafo de dependencias, un ajuste que solo puede hacer su administradora. Antes de iniciar el piloto: `main` en verde, revisión de dependencias activa y aprobación, identidad y reversa demostradas en un entorno controlado. La frecuencia efectiva se medirá con eventos de producción. [Auditoría de cierre y DORA](05-auditoria-cierre.md)
 
 ## 2. Alternativas
 
@@ -50,14 +52,16 @@ B cuesta 80 UM más que A antes de incidentes. Con estos supuestos, exige reduci
 
 **Política propuesta ante Redis degradado.** Declarar degradación cuando expire la dependencia o fallen sus sondas. Acotar el tiempo de Redis por debajo del presupuesto de Kong y alertar a Operación. Permitir lecturas autenticadas bajo un límite local conservador por réplica y capacidad agregada explícita. Mantener autorización y auditoría. Bloquear escrituras automáticas con efectos, pausar nuevos despachos y devolver un error de indisponibilidad y orientación de reintento. Las excepciones operativas pasan por un canal humano autorizado que revalida capacidad, datos e idempotencia. Retomar escrituras después de comprobar recuperación sostenida de Redis, capacidad y reconciliación de operaciones pendientes. El experimento local observó fallback en **60,09 s**, por encima de los **15 s** configurados en Kong. El comportamiento de múltiples réplicas y la política propuesta deben probarse antes de producción. [Evidencia de Redis](04-auditoria-pipeline.md#caída-controlada-de-redis)
 
-| Riesgo y prioridad operativa | Responsable | Condición de liberación o mitigación |
-|---|---|---|
-| Cadena de suministro y bootstrap incompleto · alta | DevSecOps y DBA | Recuperar las puertas y conservar evidencia de una imagen escaneada y de inicialización con roles mínimos. |
-| Inventario, despacho duplicado o deriva de eventos · alta | Dueños de flota/mensajería y DBA | Contrato productor–consumidor verificado, deduplicación persistente y reconciliación. Conservar rollback y compatibilidad de esquemas. La idempotencia HTTP del laboratorio cubre un alcance más estrecho. |
-| Identidad de quien aprueba · alta | Seguridad de identidad y Operaciones | Vincular aprobador a un principal autenticado con permiso, guardar el registro y validar la segregación. `X-Approver` por sí solo no establece identidad productiva. |
-| Redis degradado y saturación · alta | Operación de plataforma | Ensayar la política con más de una réplica y medir latencia, capacidad y reintentos. |
-| Reversa y observabilidad insuficientes · alta | Responsable de liberación y Operaciones | Ensayar en staging la restauración del digest anterior y compatibilidad hacia atrás de datos. Medir salud, errores, latencia, métricas operativas y tiempo efectivo de recuperación. |
-| Información de versión en cabecera · baja en laboratorio | Seguridad | Aceptación temporal en laboratorio aislado. Reevaluar antes de exponerlo y verificar el alcance del análisis dinámico. |
+| Riesgo · prioridad | Dueño | Control existente | Condición de liberación | Qué NO se verificó |
+|---|---|---|---|---|
+| Doble despacho por reintento · alta | Dueños de flota y DBA | `Idempotency-Key` y `UNIQUE` en `trips`; viaje atómico | Deduplicación persistente también en consumidores de eventos y reconciliación | La idempotencia de los consumidores de `order.dispatched`; solo se probó la del endpoint HTTP |
+| Contrato incompatible rompe a un consumidor · alta | Dueño de contratos | `validate_contracts.py`, `ci-contratos` y línea base (el PR #19 lo bloqueó) | Versión nueva (`v2`) para todo cambio incompatible | Consumidores reales; la línea base es una copia local |
+| Deriva de eventos frente al contrato · alta | Dueños de mensajería | AsyncAPI y JSON Schema versionados | Prueba productor–consumidor del mensaje real | `DispatchEventPublisher` envía solo el ID; el mensaje nunca se observó en RabbitMQ |
+| Cadena de suministro · alta | DevSecOps | Trivy, SpotBugs, Semgrep, CodeQL, acciones fijadas por SHA | `main` verde y evidencia del digest escaneado | Dependency Review sin activar; escaneo activo de ZAP no ejecutado |
+| Identidad de quien aprueba · alta | Seguridad y Operaciones | `X-Approver` obligatorio y de un solo uso | Aprobador vinculado a un principal autenticado con permiso | `X-Approver` es texto sin autenticar: el gateway autentica clientes, no personas |
+| Redis degradado y saturación · alta | Operación de plataforma | Límite en memoria como respaldo | Política ensayada con más de una réplica | Comportamiento con varias réplicas; el fallback tardó 60,09 s frente a 15 s configurados |
+| Reversa y observabilidad · alta | Responsable de liberación | Paso de ejemplo en `cd.yml` | Restaurar el digest anterior en staging y medir recuperación | Ningún despliegue ni reversa real; los DORA no están medidos |
+| Versión en cabecera `Server` · baja | Seguridad | ZAP pasivo | Aceptada solo en el laboratorio aislado | Alcance del análisis dinámico activo |
 
 **Flujo de promoción propuesto.** Construir una vez, anotar SHA y digest, verificar procedencia y controles, promover el mismo artefacto a staging y ejecutar pruebas y ensayo de reversa. Un aprobador independiente autoriza producción con los riesgos y evidencia vigentes. Tras promover de forma gradual, vigilar salud, errores, latencia y fallidos de despacho. Ante regresión relevante, detener la promoción y restaurar el último digest estable conforme al procedimiento ensayado. Verificar salud técnica y operativa y reconciliar efectos persistentes antes de declarar recuperación. Una reversión de software no deshace un despacho ya ejecutado.
 
@@ -67,8 +71,22 @@ El escenario normal de cadena simulada baja fallidos totales de **31,0 % a 1,7 %
 
 El nivel 2 ahorra **46 USD brutos mensuales** y **0,29 horas-persona diarias** adicionales en normal, con fallidos de despacho de **0,33 % a 0,50 %**. En flota reducida baja **2,1 puntos** el SLA corporativo. El ahorro incremental no justifica cambiar a nivel 2 con la evidencia actual. El Deber 3 ya recomendaba un único asistente de solo lectura, aprobación identificada, validación determinista, respaldo y auditoría. Se conserva el nivel 1 y se añade evidencia propia de despacho sobre atomicidad, idempotencia y comportamiento del pipeline. El objetivo de 35 % de reducción del tiempo manual del Deber 3 corresponde al piloto de reposición y requiere medición específica antes de trasladarse al despacho. [Simulación de autonomía](03-simulaciones.md#autonomía) · [Extracción del Deber 3](01-diagnostico.md#deber-3--hallazgos-para-la-reflexión) (págs. 5–6, 10, 13–17 del documento fuente)
 
-**Siguientes 30 días, propuesta.** DevSecOps y DBA cierran la ejecución de scripts y el orden de las pruebas de privilegios en CI BD, y verifican disponibilidad de Dependency Review. El equipo registra recurrencia del 429 antes de invertir en caché y reintentos automáticos. Operación ensaya Redis y rollback por digest en staging. Despacho mide tiempo de aprobación, detección humana de errores y SLA por segmento. El equipo registra candidatos, tiempos y decisiones de promoción, y contrasta costo y riesgo frente al modelo. Evaluar nivel 2 únicamente si un piloto acotado con riesgos predefinidos demuestra valor incremental, trazabilidad, deduplicación y SLA corporativo dentro del umbral aprobado.
+**Siguientes 30 días, propuesta.** Se fusionan los PR #25 y #26 para dejar `main` en verde, y la administradora del repositorio activa el grafo de dependencias para la revisión de dependencias. El equipo registra recurrencia del 429 antes de invertir en caché y reintentos automáticos. Operación ensaya Redis y rollback por digest en staging. Despacho mide tiempo de aprobación, detección humana de errores y SLA por segmento. El equipo registra candidatos, tiempos y decisiones de promoción, y contrasta costo y riesgo frente al modelo. Evaluar nivel 2 únicamente si un piloto acotado con riesgos predefinidos demuestra valor incremental, trazabilidad, deduplicación y SLA corporativo dentro del umbral aprobado.
 
-## Evidencia reutilizada y uso de IA
+Reflexión completa sobre el Deber 3 en la página anexa. [Reflexión](08-reflexion-deber-3.md)
 
-La demostración técnica de idempotencia y atomicidad está registrada en la validación del laboratorio. El cambio incompatible del contrato y los ensayos de seguridad se conservan en la auditoría previa. Este borrador reutilizó esas pruebas, las salidas de simulación y la extracción documentada del Deber 3 con asistencia de IA. Se cotejaron los números con las evidencias enlazadas. Las estimaciones financieras son ilustrativas y los indicadores productivos requieren datos operativos. [Validación técnica](02-validacion-tecnica.md) · [Auditoría del pipeline](04-auditoria-pipeline.md)
+## Evidencia de la demostración
+
+Grabada en video contra el stack local (lab, Kong y Postgres en Docker). Comandos en el guion del video; resultados originales en la [validación técnica](02-validacion-tecnica.md).
+
+| Prueba | Predicho | Observado |
+|---|---|---|
+| `POST /api/v1/trips` dos veces con la misma `Idempotency-Key` | 201 y luego 200; batería descontada una vez | **201 → 200**, mismo viaje; AMR-02 de 90 a 84 y se mantuvo en 84; un viaje y un evento Outbox |
+| Viaje sin batería suficiente (pedidos 6 y 7) | 409 sin efectos parciales | **409**; AMR-05 conservó 15 %; pedidos en `CREATED`; cero eventos Outbox |
+| `security_smoke.py` contra Kong y el servicio | 401, 403, 429 y `X-Request-Id` válido | **26/26** tras normalizar la correlación en Kong |
+| Cambio incompatible de OpenAPI (PR #19) | CI lo rechaza | Check `contratos` en rojo |
+| `mvn -B verify` | Verde con JaCoCo ≥ 60 % | **48/48**, cobertura de líneas **68,43 %** |
+
+## Declaración de uso de IA
+
+Usamos Codex y Claude para ejecutar y auditar las pruebas, el CI y las simulaciones, corregir los fallos de CI y redactar borradores de este informe, la nota de auditoría y las diapositivas. Verificamos a mano las cifras contra las salidas de `make cadena` y `make autonomia`, los resultados HTTP contra la API y Postgres, y el estado del CI en la pestaña Actions. No verificamos el adaptador del modelo de lenguaje contra la API real, el escaneo activo de ZAP, un despliegue o una reversa reales, ni los costos y probabilidades marcados como SUPUESTO. Cada integrante puede explicar y defender lo entregado.
