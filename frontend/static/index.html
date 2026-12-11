@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOGISTPULSE · Consola de despacho</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <h1>LOGISTPULSE</h1>
+  <div class="sep"></div>
+  <div class="stat">Modo <b id="mode">—</b></div>
+  <div class="stat">Agente <b id="agent-health" class="pill">…</b></div>
+  <div class="sep"></div>
+  <div class="stat">Robots <b id="n-robots">0</b></div>
+  <div class="stat">Pedidos <b id="n-orders">0</b></div>
+  <div class="stat">Pendientes <b id="n-pending">0</b></div>
+  <div class="controls">
+    <label for="approver">Aprueba</label>
+    <input id="approver" type="text" placeholder="tu.nombre" maxlength="60" autocomplete="off">
+    <button id="btn-plan" class="primary">Proponer viaje</button>
+    <button id="btn-refresh" title="Volver a leer robots y pedidos">Actualizar</button>
+    <button id="btn-grid" title="Mostrar la rejilla y las coordenadas">Rejilla</button>
+    <button id="btn-theme" title="Tema claro / oscuro">Tema</button>
+    <label>Vel <input type="range" id="speed" min="1" max="10" value="4"> <span id="speed-val">4x</span></label>
+  </div>
+</div>
+
+<div class="main-area">
+  <div class="canvas-wrap"><canvas id="cv" aria-label="Plano del almacén"></canvas>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch sw-floor"></div> Pasillo (costo 1)</div>
+      <div class="legend-item"><div class="legend-swatch sw-cong"></div> Congestión (costo 5)</div>
+      <div class="legend-item"><div class="legend-swatch sw-rack"></div> Estantería</div>
+      <div class="legend-item"><div class="legend-swatch sw-dock"></div> Muelle / origen</div>
+      <div class="legend-item"><div class="legend-line sw-route"></div> Recorrido propuesto</div>
+    </div>
+  </div>
+  <div class="sidebar">
+    <h2>Propuesta del agente</h2>
+    <div id="proposal" class="card muted">Pide una propuesta con «Proponer viaje». El agente solo sugiere: nada se ejecuta sin tu aprobación.</div>
+
+    <h2>Robots</h2>
+    <div class="veh-list" id="robot-list"></div>
+
+    <h2>Pedidos por despachar</h2>
+    <div id="order-list"></div>
+
+    <h2>Historial de decisiones</h2>
+    <div id="history" class="history"></div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/render.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>
