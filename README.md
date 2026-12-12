@@ -23,7 +23,7 @@ Un **sistema de decisión logística** cuyo objetivo es **reducir despachos fall
 | Contratos | `validate_contracts.py` OK; Spectral sin errores; el PR #19 demuestra que el CI bloquea un cambio incompatible |
 | Stack vivo (Docker + Kong) | Humo del lab OK; 5/5 pruebas de contrato contra el lab; humo de seguridad 26/26 (401, 403, 429, `X-Request-Id`) |
 | SAST y SCA | SpotBugs, Semgrep (0 hallazgos), Bandit, pip-audit y Trivy sin hallazgos bloqueantes; CodeQL en verde en GitHub |
-| Dependencias (12-12-2026) | Los 17 PR de Dependabot integrados (Spring Boot 4.2, Python 3.13, pandas 3…) y probados con el sistema y el lakehouse levantados; tres fallas corregidas ([`05`](entrega-final/05-auditoria-cierre.md#actualización-12-de-diciembre-dependencias-al-día)) |
+| Dependencias (12-12-2026) | Los 17 PR de Dependabot integrados (Spring Boot 4.2, Python 3.13, pandas 3…) y probados con el sistema y el lakehouse levantados; cuatro fallas corregidas ([`05`](entrega-final/05-auditoria-cierre.md#actualización-12-de-diciembre-dependencias-al-día)) |
 
 **No verificado:** despliegue real a staging o producción y su reversa (CD tiene pasos de ejemplo), indicadores DORA,
 escaneo activo de ZAP, identidad autenticada de quien aprueba (`X-Approver` es texto) y el adaptador del modelo de

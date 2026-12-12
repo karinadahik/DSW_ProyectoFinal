@@ -92,13 +92,14 @@ El PR también expuso el fallo de Dependency Review porque el repositorio no tie
 Integramos los 17 PR de Dependabot en `entrega-final` y los probamos con el sistema levantado: Spring Boot 4.2.0,
 JaCoCo 0.8.16, SpotBugs 4.10.5.0, Find Security Bugs 1.14.0, Python 3.13 en el agente y el lakehouse, pandas 3,
 duckdb 2, scikit-learn 1.9, pyarrow 26, matplotlib 3.11 y las acciones `checkout` 7, `upload-artifact` 7,
-`dependency-review` 5 y `docker/login` 4. Las pruebas encontraron tres fallas, corregidas en su origen:
+`dependency-review` 5 y `docker/login` 4. Las pruebas encontraron cuatro fallas, corregidas en su origen:
 
 | Falla | Causa | Corrección |
 |---|---|---|
 | El lab no compila con Spring Boot 4.2 | `spring-boot-starter-amqp` ya no trae `spring-rabbit` | `spring-boot-starter-rabbitmq` en `base/lab/pom.xml` |
 | Prometheus no lee las métricas del lab (HTTP 500) | Prometheus 3.0 repite `escaping=allow-utf-8` en `Accept` y Spring 7.1 rechaza esa cabecera | `scrape_protocols` en `base/lab/infra/prometheus/prometheus.yml` |
 | El lakehouse no arranca en una máquina nueva | MinIO retiró `minio/minio` y `minio/mc` de Docker Hub y Quay | `cgr.dev/chainguard/minio` (la misma versión comunitaria, con `mc`) |
+| Trivy marca la imagen del agente (Python 3.13): `msgpack`, `setuptools` y `urllib3` vulnerables | Son copias empaquetadas dentro de `pip` | `base/agent/Dockerfile` desinstala `pip` tras instalar el agente; Trivy queda en 0 |
 
 Las imágenes del lab usan Java 25 LTS para compilar y ejecutar; Dependabot proponía JDK 27 y Java 24, que no son LTS
 (Java 24 ya no recibe parches). El CI sigue compilando y probando con Java 21, y ese bytecode corre en 25.
