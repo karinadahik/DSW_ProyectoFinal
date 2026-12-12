@@ -2,9 +2,9 @@ name: ci-agent
 on:
   push:
     branches: [main]
-    paths: ['base/agent/**', 'base/decision_lab/**', '.github/workflows/ci-agent.yml']
+    paths: ['base/agent/**', 'base/decision_lab/**', 'frontend/**', '.github/workflows/ci-agent.yml']
   pull_request:
-    paths: ['base/agent/**', 'base/decision_lab/**', '.github/workflows/ci-agent.yml']
+    paths: ['base/agent/**', 'base/decision_lab/**', 'frontend/**', '.github/workflows/ci-agent.yml']
 permissions:
   contents: read
 concurrency:
@@ -26,6 +26,7 @@ jobs:
         working-directory: base/agent
       - run: python -m pytest -q
         working-directory: base/decision_lab
+      - run: python -m pytest frontend/tests -q
   image:
     needs: test
     runs-on: ubuntu-latest
