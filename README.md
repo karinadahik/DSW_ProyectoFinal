@@ -17,7 +17,7 @@ Un **sistema de decisión logística** cuyo objetivo es **reducir despachos fall
 
 | Verificación | Resultado |
 |---|---|
-| `mvn -B verify` (lab Java) | 48/48 pruebas; JaCoCo 68,27 % de líneas (mínimo 60 %) |
+| `mvn -B verify` (lab Java) | 49/49 pruebas; JaCoCo 73,29 % de líneas (mínimo 60 %) |
 | Pruebas Python (`make test`) | 323: agente 21 · decisión 27 · consola 14 · Teoría 185 · BD 14 · DSM 24 · Diseño 14 · contratos 28 |
 | `ci-bd` contra PostgreSQL 16 | Inicialización, scripts del deber, 11/11 controles del Data Trust Gate y E2E del agente con mínimo privilegio |
 | Contratos | `validate_contracts.py` OK; Spectral sin errores; el PR #19 demuestra que el CI bloquea un cambio incompatible |
@@ -25,10 +25,10 @@ Un **sistema de decisión logística** cuyo objetivo es **reducir despachos fall
 | SAST y SCA | SpotBugs, Semgrep (0 hallazgos), Bandit, pip-audit y Trivy sin hallazgos bloqueantes; CodeQL en verde en GitHub |
 | Dependencias (12-12-2026) | Los 17 PR de Dependabot integrados (Spring Boot 4.2, Python 3.13, pandas 3…) y probados con el sistema y el lakehouse levantados; cuatro fallas corregidas ([`05`](entrega-final/05-auditoria-cierre.md#actualización-12-de-diciembre-dependencias-al-día)) |
 
-**No verificado:** despliegue real a staging o producción y su reversa (CD tiene pasos de ejemplo), indicadores DORA,
-escaneo activo de ZAP, identidad autenticada de quien aprueba (`X-Approver` es texto) y el adaptador del modelo de
-lenguaje contra la API real. Con `LP_EXECUTE=1`, use `LP_ACTUATOR_PLUGIN=lp_dsm.actuator:build`: el actuador por
-defecto (`/dispatch`) deja que el lab elija el robot y puede no respetar el viaje aprobado.
+**Fuera del alcance del laboratorio** (exigen un entorno de producción real, que el curso no tiene): despliegue y
+reversa reales (CD tiene pasos de ejemplo), indicadores DORA, escaneo activo de ZAP, identidad autenticada de quien
+aprueba (`X-Approver` es texto) y el adaptador del modelo de lenguaje contra la API real. Con `LP_EXECUTE=1`, el agente
+ejecuta con el actuador de viajes (`lp_dsm.actuator`): un `POST /api/trips` con el robot aprobado.
 
 ---
 

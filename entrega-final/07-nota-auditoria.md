@@ -1,12 +1,12 @@
 # Nota de auditoría de la entrega
 
-**LOGISTPULSE · Desarrollo de Software Moderno** · Equipo: ______ Detalle en la [auditoría del pipeline](04-auditoria-pipeline.md) y la [auditoría de cierre](05-auditoria-cierre.md).
+**LOGISTPULSE · Desarrollo de Software Moderno** · Integrantes: Alexander Kholodov, Karina Dahik, Maria Emilia Granda. Detalle en la [auditoría del pipeline](04-auditoria-pipeline.md) y la [auditoría de cierre](05-auditoria-cierre.md).
 
 ## Qué mostraron los informes
 
 | Puerta | Resultado |
 |---|---|
-| Pruebas Java y cobertura (`mvn -B verify`, `ci-lab`) | **48/48**, JaCoCo **68,27 %** frente al mínimo de 60 %. La imagen aprobó, con Trivy, al repetir un HTTP 429 de Maven Central |
+| Pruebas Java y cobertura (`mvn -B verify`, `ci-lab`) | **49/49**, JaCoCo **73,29 %** frente al mínimo de 60 %. La imagen aprobó, con Trivy, al repetir un HTTP 429 de Maven Central |
 | Pruebas Python y contratos | `test-dsm` en verde; contratos OK; el PR #19 demuestra que el CI rechaza un cambio incompatible |
 | SAST (SpotBugs, Semgrep, Bandit, CodeQL) | En verde tras fijar acciones por SHA, aislar Actuator y documentar una excepción |
 | SCA (Trivy, pip-audit) | Trivy bloqueó la imagen del lab (4 HIGH de Ubuntu; 16 HIGH y 6 CRITICAL de bibliotecas) y la del agente (9 HIGH de Debian). Tras los parches, ambas aprobaron |
@@ -25,7 +25,7 @@
 | Actuator expuesto en el puerto de la API | **Arreglado** | Puerto de administración interno; el scrape se verifica en CI |
 | Eco del `X-Request-Id` inválido en Kong | **Arreglado** | Normalizador previo a la correlación; humo 26/26 |
 | Versión en la cabecera `Server` (ZAP) | **Aceptado solo en laboratorio** | Bajo riesgo en un entorno aislado; se reevalúa antes de exponerlo |
-| Actuador por defecto (`/dispatch`): el lab elige el robot | **Condición** | Se aprobó AMR-01 y un pedido salió con AMR-03; para ejecutar se usa `lp_dsm.actuator` (`POST /api/trips`) |
+| Actuador por defecto (`/dispatch`): el lab elige el robot | **Arreglado** | Se aprobó AMR-01 y un pedido salió con AMR-03; ahora el agente usa por defecto `lp_dsm.actuator`, un `POST /api/trips` con el robot aprobado |
 
 ## Decisión: ¿se despliega?
 

@@ -1,6 +1,6 @@
 # Análisis estratégico · Escenario B: velocidad frente a seguridad
 
-**Desarrollo de Software Moderno · Proyecto final LOGISTPULSE** · Equipo: ______ · Integrantes: ______
+**Desarrollo de Software Moderno · Proyecto final LOGISTPULSE** · Integrantes: Alexander Kholodov, Karina Dahik, Maria Emilia Granda
 
 **Pregunta del escenario.** La dirección pide desplegar a diario. ¿Qué puertas se conservan, cuáles se automatizan y cuáles cuestan demasiado?
 
@@ -15,7 +15,7 @@ Reforzar el **pipeline propio** con una **ventana diaria de promoción** y mante
 | Viajes del lab (Spring Boot, PostgreSQL, RabbitMQ) | `POST /api/trips` atómico e idempotente; evento en Outbox en la misma transacción | **201 → 200** con la misma `Idempotency-Key`, mismo viaje y batería descontada una vez (AMR-02 90 % → 70 %); **409** sin efectos parciales (AMR-05 sigue en 15 %, pedidos en `CREATED`) |
 | Gateway Kong | Clave por cliente, permiso de lectura o escritura, límite de tasa, `X-Request-Id` | **401** sin clave, **403** con clave de lectura, **429** en ráfaga; humo de seguridad **26/26** |
 | Contratos | OpenAPI, AsyncAPI y JSON Schema con línea base y validador de compatibilidad en CI | El PR #19 (parámetro obligatorio `site`) quedó **bloqueado** por `ci-contratos` |
-| Pipeline | JaCoCo ≥ 60 %, SpotBugs, Semgrep, CodeQL, Bandit, pip-audit, Trivy, ZAP pasivo; acciones fijadas por SHA | `mvn verify` **48/48**, **68,27 %** de líneas; SAST, SCA y DAST en verde; 17 actualizaciones de Dependabot integradas y probadas con el sistema levantado |
+| Pipeline | JaCoCo ≥ 60 %, SpotBugs, Semgrep, CodeQL, Bandit, pip-audit, Trivy, ZAP pasivo; acciones fijadas por SHA | `mvn verify` **49/49**, **73,29 %** de líneas; SAST, SCA y DAST en verde; 17 actualizaciones de Dependabot integradas y probadas con el sistema levantado |
 | Base de datos | Orden de scripts y permisos corregidos (PR #26) | **11/11** controles del Data Trust Gate y E2E del agente con mínimo privilegio |
 | Agente y consola web | El agente propone y una persona aprueba (`X-Approver` de un solo uso). La consola (`frontend/`) muestra plano, robots, propuesta y recorrido, y aprueba o rechaza | Propuesta AMR-01 con 2 pedidos, costo 36 de 80; al aprobar, **un** `POST /api/trips` con `Idempotency-Key` = id de la propuesta (actuador de viajes); 21 pruebas del agente y 14 de la consola en `ci-agent` |
 | Simulaciones | Cadena completa y autonomía (`make cadena`, `make autonomia`) | Fallidos **31,0 % → 1,7 %** y SLA **84,8 % → 99,7 %** (datos simulados) |
@@ -62,7 +62,7 @@ B cuesta 80 UM más que A antes de incidentes: necesita bajar la probabilidad de
 | Riesgo · prioridad | Control actual | Qué no se verificó · condición para producción |
 |---|---|---|
 | Doble despacho · alta | `Idempotency-Key` + `UNIQUE` en `trips`; viaje atómico | Deduplicación en consumidores de `order.dispatched`; solo se probó el endpoint HTTP |
-| Ejecución distinta de lo aprobado · alta | Actuador de viajes (`lp_dsm.actuator`) | El actuador por defecto del agente usa `/dispatch`, que elige otro robot: en una prueba, LP-DEMO03 salió con AMR-03 aunque se aprobó AMR-01. Usar el actuador de viajes por defecto |
+| Ejecución distinta de lo aprobado · alta | Actuador de viajes por defecto (`lp_dsm.actuator`): un `POST /api/trips` con el robot aprobado | Corregido: el actuador anterior (`/dispatch`) dejaba elegir el robot al lab, y LP-DEMO03 salió con AMR-03 aunque se aprobó AMR-01 |
 | Contrato o evento incompatible · alta | Validador en CI, AsyncAPI versionado | Consumidores reales; el mensaje real en RabbitMQ solo lleva el ID |
 | Identidad de quien aprueba · alta | `X-Approver` obligatorio y de un solo uso | Es texto sin autenticar: el gateway autentica clientes, no personas |
 | Reversa y observabilidad · alta | Paso de ejemplo en `cd.yml` | Ningún despliegue ni reversa real; DORA sin medir |

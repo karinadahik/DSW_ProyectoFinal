@@ -104,8 +104,10 @@ duckdb 2, scikit-learn 1.9, pyarrow 26, matplotlib 3.11 y las acciones `checkout
 Las imágenes del lab usan Java 25 LTS para compilar y ejecutar; Dependabot proponía JDK 27 y Java 24, que no son LTS
 (Java 24 ya no recibe parches). El CI sigue compilando y probando con Java 21, y ese bytecode corre en 25.
 
-Resultado con todo integrado: `mvn verify` 48/48 y 68,27 %; SpotBugs sin hallazgos; agente 21, decisión 27 y consola 14
+Resultado con todo integrado: `mvn verify` 49/49 y 73,29 % (con la prueba de métricas HTTP); SpotBugs sin hallazgos; agente 21, decisión 27 y consola 14
 con Python 3.13; DSM 24 (5 en vivo); contratos 28; humo de seguridad 26/26; humo del lab OK; Prometheus lee el lab y
 el agente; el lakehouse completa la carga (4.000 pedidos), el ETL (3.870 filas en el DW) y el ML (AUC 0,673).
-**Hallazgo abierto:** el panel «HTTP: peticiones/s por estado» de Grafana siempre está vacío, porque la API (Jersey)
-no publica `http_server_requests_seconds`.
+**También corregido:** el panel «HTTP: peticiones/s por estado» de Grafana estaba vacío, porque Spring Boot solo mide
+Spring MVC y la API usa Jersey. `HttpMetricsConfig` registra el `ServerHttpObservationFilter` de Spring sobre `/api/*`
+(incluye los 401, 403 y 429) y `HttpMetricsConfigTest` lo comprueba. El agente usa por defecto el actuador de viajes
+(`lp_dsm.actuator`), que ejecuta el robot aprobado; el anterior (`/dispatch`) dejaba elegir al lab.

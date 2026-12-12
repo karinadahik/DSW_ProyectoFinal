@@ -38,4 +38,4 @@ La consola solo **lee** el lab, así que le basta la clave `viewer`. La clave co
 
 ## Limitaciones
 - En modo fixture el actuador es *dry-run*: aprobar no cambia los datos, así que el agente vuelve a proponer el mismo viaje.
-- En modo lab se probó contra el stack de Docker con el agente (`LP_EXECUTE=1`): proponer, aprobar y ver el recorrido. Para que se ejecute el viaje aprobado use `LP_ACTUATOR_PLUGIN=lp_dsm.actuator:build`; el actuador por defecto (`/dispatch`) deja que el lab elija el robot y puede no respetar la propuesta.
+- En modo lab se probó contra el stack de Docker con el agente (`LP_EXECUTE=1`): proponer, aprobar y ver el recorrido. El agente ejecuta con el actuador de viajes (`lp_dsm.actuator`, el valor por defecto del compose): un `POST /api/trips` con el robot de la propuesta aprobada.
