@@ -31,9 +31,9 @@ El lakehouse es **consumidor** de `order.dispatched`, `trip.created` y `proposal
 make up && make lakehouse-data     # lakehouse con datos
 make db-apply                      # aplica sql/10–15 (idempotentes: pueden repetirse)
 make db-check                      # corre los 11 controles: deben decir OK
-make test-bd                       # 11 pruebas (sintaxis con pglast; no requieren Docker)
+make test-bd                       # 14 pruebas (7 usan pglast; no requieren Docker)
 ```
-Sin Docker: `make test-bd` valida estructura y sintaxis. **La semántica contra Postgres real la comprueba el CI (`ci-bd`) y ustedes con `make db-apply db-check`**; el docente no pudo ejecutarla.
+Sin Docker: `make test-bd` valida estructura y sintaxis. **La semántica contra Postgres real la comprueba el CI (`ci-bd`) y ustedes con `make db-apply db-check`**; `ci-bd` la ejecuta: 11/11 controles y E2E con mínimo privilegio.
 
 ## Qué deben exponer (12 min) — guion sugerido
 1. **Modelo** (2 min): por qué `order_codes[]` viola 1FN y qué se gana con `proposal_stop`; por qué **no hay FK** a `master.customer` (el seed hace `TRUNCATE`) y cómo se compensa (DQ-01).

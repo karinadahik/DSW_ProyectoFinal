@@ -38,4 +38,4 @@ La consola solo **lee** el lab, así que le basta la clave `viewer`. La clave co
 
 ## Limitaciones
 - En modo fixture el actuador es *dry-run*: aprobar no cambia los datos, así que el agente vuelve a proponer el mismo viaje.
-- En modo lab no se probó contra el stack de Docker en esta sesión. La lectura de `/api/robots`, `/api/orders` y `/api/routes/grid` se probó con un cliente simulado que usa las mismas rutas que `LabData`.
+- En modo lab se probó contra el stack de Docker con el agente (`LP_EXECUTE=1`): proponer, aprobar y ver el recorrido. Para que se ejecute el viaje aprobado use `LP_ACTUATOR_PLUGIN=lp_dsm.actuator:build`; el actuador por defecto (`/dispatch`) deja que el lab elija el robot y puede no respetar la propuesta.

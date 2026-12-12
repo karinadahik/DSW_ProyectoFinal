@@ -7,7 +7,7 @@
 Desde la raíz en PowerShell, con Python 3.12.14 (intérprete incluido con Codex en esta sesión). Se ejecutó el equivalente de las dos recetas de Make.
 
 ```powershell
-$lpPython = 'C:/Users/Karina/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'
+$lpPython = 'python'
 $env:PYTHONPATH = 'base/agent;base/decision_lab'
 $env:PYTHONUTF8 = '1'
 $env:PYTHONDONTWRITEBYTECODE = '1'

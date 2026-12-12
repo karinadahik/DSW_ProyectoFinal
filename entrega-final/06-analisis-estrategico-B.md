@@ -10,14 +10,14 @@ Reforzar el **pipeline propio** con una **ventana diaria de promoción** y mante
 
 ## 2. Qué construimos y comprobamos
 
-| Pieza | Qué se hizo | Evidencia (ejecución real, 10–11 dic.) |
+| Pieza | Qué se hizo | Evidencia (ejecución real; cifras del video del 11 dic.) |
 |---|---|---|
 | Viajes del lab (Spring Boot, PostgreSQL, RabbitMQ) | `POST /api/trips` atómico e idempotente; evento en Outbox en la misma transacción | **201 → 200** con la misma `Idempotency-Key`, mismo viaje y batería descontada una vez (AMR-02 90 % → 70 %); **409** sin efectos parciales (AMR-05 sigue en 15 %, pedidos en `CREATED`) |
 | Gateway Kong | Clave por cliente, permiso de lectura o escritura, límite de tasa, `X-Request-Id` | **401** sin clave, **403** con clave de lectura, **429** en ráfaga; humo de seguridad **26/26** |
 | Contratos | OpenAPI, AsyncAPI y JSON Schema con línea base y validador de compatibilidad en CI | El PR #19 (parámetro obligatorio `site`) quedó **bloqueado** por `ci-contratos` |
-| Pipeline | JaCoCo ≥ 60 %, SpotBugs, Semgrep, CodeQL, Bandit, pip-audit, Trivy, ZAP pasivo; acciones fijadas por SHA | `mvn verify` **48/48**, **68,43 %** de líneas; SAST, SCA y DAST en verde |
+| Pipeline | JaCoCo ≥ 60 %, SpotBugs, Semgrep, CodeQL, Bandit, pip-audit, Trivy, ZAP pasivo; acciones fijadas por SHA | `mvn verify` **48/48**, **68,27 %** de líneas; SAST, SCA y DAST en verde |
 | Base de datos | Orden de scripts y permisos corregidos (PR #26) | **11/11** controles del Data Trust Gate y E2E del agente con mínimo privilegio |
-| Agente y consola web | El agente propone y una persona aprueba (`X-Approver` de un solo uso). La consola (`frontend/`) muestra plano, robots, propuesta y recorrido, y aprueba o rechaza | Propuesta AMR-01 con 2 pedidos, costo 36 de 80; al aprobar, **un** `POST /api/trips` con `Idempotency-Key` = id de la propuesta; 14 pruebas en `ci-agent` |
+| Agente y consola web | El agente propone y una persona aprueba (`X-Approver` de un solo uso). La consola (`frontend/`) muestra plano, robots, propuesta y recorrido, y aprueba o rechaza | Propuesta AMR-01 con 2 pedidos, costo 36 de 80; al aprobar, **un** `POST /api/trips` con `Idempotency-Key` = id de la propuesta (actuador de viajes); 21 pruebas del agente y 14 de la consola en `ci-agent` |
 | Simulaciones | Cadena completa y autonomía (`make cadena`, `make autonomia`) | Fallidos **31,0 % → 1,7 %** y SLA **84,8 % → 99,7 %** (datos simulados) |
 
 ## 3. Alternativas

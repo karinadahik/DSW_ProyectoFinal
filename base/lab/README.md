@@ -145,4 +145,4 @@ Contrato: `contracts/openapi/inventory-replenishment.v1.yaml`. Mismas reglas que
 - `GET /api/stock/suggestions` **solo sugiere** compras; una persona crea la orden y otra acción la aprueba (`X-Approver`, texto sin autenticar).
 - `POST /api/packing-jobs` descuenta stock y acomoda en cajas (FFD). Si falta un SKU: 409 `FALTA_PRODUCTO` y no se descuenta nada.
 - Datos: 12 SKU sintéticos (`InventorySeeder`), los mismos del simulador y de `deberes/bases-de-datos/sql/15_inventory_seed.sql`.
-- **Límite:** estas clases no se han compilado con Maven en el entorno del autor; `mvn -B verify` es el primer paso del docente. El lakehouse aún **no** ingiere estos eventos.
+- Verificado: `InventoryServiceTest` corre en `mvn -B verify` (48/48). **Límite:** el lakehouse aún **no** ingiere estos eventos.

@@ -11,7 +11,7 @@
 | 4 | Ver el nivel de autonomía | `make autonomia` | tabla nivel 1 vs nivel 2 |
 | 5 | Elegir UN escenario (A–D) y responderlo en `informe/PLANTILLA_ANALISIS.md` | — | informe |
 
-> El docente ejecuta antes la primera corrida real (`mvn verify`, gateway, un workflow) y deja los informes disponibles. Si algo aún no se corrió, el README lo indica.
+> El equipo ejecutó la primera corrida real (`mvn verify`, gateway y workflows); el estado verificado está en el README raíz y en `entrega-final/`.
 
 **La cadena completa** (inventario → pedidos → reposición → packing → delivery): `make cadena` muestra qué aporta cada etapa en falta de producto, error de empaque, fallidos, SLA y costo. Es simulación con supuestos; el escenario «Cadena» del README la usa.
 

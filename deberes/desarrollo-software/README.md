@@ -2,7 +2,7 @@
 
 > **Empiecen por `HOJA_DE_ACCIONES.md`** (1 página): pasos exactos, qué deben ver y las decisiones a defender.
 
-**Qué es:** la pieza de Desarrollo de SW del proyecto final LOGISTPULSE, **ya implementada** pero con una salvedad crítica: **el código Java y el CI/CD no pudieron compilarse ni ejecutarse donde se preparó el material** (sin acceso a Maven Central ni Docker). Parte de su trabajo es **ser la primera verificación real**: correr `mvn verify`, reportar lo que falle y decidir qué tan confiable es la entrega. Es independiente de los otros deberes.
+**Qué es:** la pieza de Desarrollo de SW del proyecto final LOGISTPULSE, **ya implementada**. El material se preparó sin Maven ni Docker; el equipo hizo la primera verificación real: `mvn verify` pasa 48/48 con JaCoCo 68,27 % y el CI corre en GitHub Actions (detalle en `../../entrega-final/`). Es independiente de los otros deberes.
 
 **Dónde se conecta:** al aprobar una propuesta, el actuador hace **un único** `POST /api/trips` con `Idempotency-Key = proposal_id`; el lab asigna **todos** los pedidos al mismo robot, descuenta la batería del ciclo completo y publica eventos por **Outbox**.
 
@@ -10,7 +10,7 @@
 **KPI que mueve:** **despachos fallidos** (duplicados, pedidos perdidos, eventos no publicados) y **tiempo de decisión a ejecución**. Idempotencia, todo-o-nada y Outbox son lo que sostiene el supuesto «0,5 % de error residual» del sistema.
 **Evidencia del lab de decisión:** de los despachos fallidos manuales, una parte es «error» (captura, duplicado, olvido) que la ejecución confiable elimina. Su análisis debe responder: ¿qué tasa real de error residual pueden defender, cómo la medirían en producción (SLO, métricas) y qué costo tiene reducirla de 0,5 % a 0,1 %?
 
-## Qué contiene (todo implementado; Java sin verificar)
+## Qué contiene (implementado y verificado con `mvn verify` y el CI)
 | Ruta | Qué hay |
 |---|---|
 | `api/trips.openapi.yaml` | Contrato (contract-first): 201/200/400/404/409/422, todo-o-nada |
@@ -19,7 +19,7 @@
 | `.../service/OrderService.java` | Modificado: pedidos de un viaje no descuentan batería dos veces; el robot se libera con el último |
 | `../../base/lab/src/test/java/.../TripServiceTest.java` | 7 pruebas (incluye concurrencia con la misma clave) |
 | `../../base/lab/pom.xml` | **JaCoCo**: el build falla si la cobertura de líneas < 0,60 |
-| `../../.github/workflows/` | `ci-lab` (+ **Trivy**), `ci-deber-dsm`, **CodeQL**, `cd` con `deploy-staging` (aprobación manual, health check, reversa), `dependabot.yml`, `CODEOWNERS` |
+| `../../.github/workflows/` | `ci-lab` (+ **Trivy**), `ci-deber-dsm`, **CodeQL**, `cd` con `deploy-staging` (aprobación manual, health check, reversa; pasos de ejemplo, sin entorno real), `dependabot.yml`, `CODEOWNERS` |
 | `lp_dsm/actuator.py` | `TripActuator`: POST único, reintentos solo 5xx/red (máx. 2), errores propagados |
 | `../../base/lab/infra/` | Scrape de Prometheus del agente y paneles de Grafana (`logistpulse_trips_total`, repeticiones, propuestas) |
 
@@ -27,7 +27,7 @@
 Esta materia es la dueña del **contrato y su cumplimiento**. Lean `../../docs/ARQUITECTURA_MICROSERVICIOS_API_FIRST.md` (contextos acotados, ADR-001), `../../docs/API_PRODUCT_CANVAS.md` y la carpeta `../../contracts/` (OpenAPI, AsyncAPI, JSON Schema, catálogo, línea base).
 ```bash
 make contratos           # valida catálogo, $ref, ejemplos y compatibilidad contra contracts/baseline
-make test-contratos      # 10 pruebas; incluye el AGENTE REAL contra su OpenAPI
+make test-contratos      # 28 pruebas; incluye el AGENTE REAL contra su OpenAPI
 ```
 **Deriva conocida que deben cerrar o dictaminar** (el contrato manda): hoy el lab publica solo el id del pedido en la cola `orders.dispatched`, sin *envelope* ni `trip.created`. Deben (a) reproducir la deriva, (b) decidir si se corrige el código o el contrato —y quién consume el evento hoy—, y (c) si corrigen, emitir el envelope al exchange `logistpulse.events`, y mostrar que `validate_contracts.py` y el pipeline lo detectan. Rompan **a propósito** el contrato (quiten un campo del esquema, agreguen un parámetro requerido) y muestren cómo el CI lo bloquea.
 
@@ -43,12 +43,12 @@ Decisiones de seguridad que deben tomar (con los informes ya generados por el pi
 
 ## Ponerlo a funcionar
 ```bash
-make test-dsm                                   # 19 pruebas Python (estructura de workflows, actuador) — verdes
-cd base/lab && mvn -B verify                    # el docente lo corre primero; ustedes revisan resultado y cobertura
+make test-dsm                                   # 24 pruebas Python (5 necesitan el lab vivo: LAB_URL)
+cd base/lab && mvn -B verify                    # 48/48 pruebas, JaCoCo 68,27 % (mínimo 60 %)
 make up-lab && make smoke                       # con Docker
 LAB_URL=http://localhost:8080 python -m pytest deberes/desarrollo-software/tests/test_contract.py   # contrato contra el lab vivo
 ```
-> **Entregable especial:** una nota de «auditoría de la entrega» (≤ 1 página): qué mostraron los informes del pipeline, qué decidieron (arreglar / aceptar / excluir) y por qué. **El docente corre antes la primera `mvn verify` real** y deja el resultado disponible.
+> **Entregable especial:** una nota de «auditoría de la entrega» (≤ 1 página): qué mostraron los informes del pipeline, qué decidieron (arreglar / aceptar / excluir) y por qué. Entregada en `../../entrega-final/07-nota-auditoria.md`.
 
 ## Qué deben exponer (12 min) — guion sugerido
 1. **Contrato y atomicidad** (2 min): por qué contract-first (OpenAPI + AsyncAPI); catálogo ≠ contrato; «todo o nada» (409 sin efectos parciales).
@@ -82,7 +82,7 @@ Formato, rúbrica (30 puntos), defensa individual y declaración de uso de IA: *
 |---|---|---|
 | Dominio técnico demostrado | 7,5 | Revisan el resultado de `mvn verify` y del CI, demuestran el viaje atómico con la misma `Idempotency-Key` dos veces y **muestran el CI bloqueando un cambio incompatible del contrato** |
 | Calidad del análisis estratégico | 9,0 | Mínimo aceptable de entrega antes de dejar a un agente actuar: costo vs riesgo, indicadores DORA, build vs buy |
-| Riesgos, gobernanza y límites | 4,5 | Seguridad de la cadena de suministro, reversa, qué NO se verificó (el Java no fue compilado por el docente) |
+| Riesgos, gobernanza y límites | 4,5 | Seguridad de la cadena de suministro, reversa, qué NO se verificó |
 | Conexión con Deber 3 | 3,0 | Nivel de autonomía recomendado y por qué; qué cambió respecto a la revisión de literatura |
 | Exposición | 3,0 | 12 min exactos, un mensaje por diapositiva |
 | Preguntas | 3,0 | Evidencia o «no lo sé, lo verificaría así» |

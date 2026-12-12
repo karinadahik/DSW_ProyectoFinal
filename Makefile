@@ -66,7 +66,7 @@ contraste:       ## Contrasta supuestos con Olist/Favorita. Ej.: make contraste 
 	PYTHONPATH=$(PYPATH) python3 -m refdata.calibrar $(if $(OLIST),--olist $(OLIST)) $(if $(FAVORITA),--favorita $(FAVORITA)) --out docs/CONTRASTE_SUPUESTOS.md
 
 sast:            ## SAST/SCA local de Python: Bandit + pip-audit (los mismos que corre GitHub Actions). pip install bandit pip-audit
-	bandit -r base/agent base/decision_lab deberes contracts/tools base/lakehouse -c .bandit -x '*/tests/*,deberes/bases-de-datos/ci/*' -ll
+	bandit -r base/agent base/decision_lab deberes contracts/tools base/lakehouse frontend -c .bandit -x '*/tests/*,deberes/bases-de-datos/ci/*' -ll
 	pip-audit -r base/lakehouse/services/requirements.txt
 
 sast-java:       ## SAST de Java: SpotBugs + Find Security Bugs (perfil sast del pom)

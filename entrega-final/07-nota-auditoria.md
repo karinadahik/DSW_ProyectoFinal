@@ -6,7 +6,7 @@
 
 | Puerta | Resultado |
 |---|---|
-| Pruebas Java y cobertura (`mvn -B verify`, `ci-lab`) | **48/48**, JaCoCo **68,43 %** frente al mínimo de 60 %. La imagen falló una vez por HTTP 429 de Maven Central y aprobó al repetir el job, incluido Trivy |
+| Pruebas Java y cobertura (`mvn -B verify`, `ci-lab`) | **48/48**, JaCoCo **68,27 %** frente al mínimo de 60 %. La imagen aprobó, con Trivy, al repetir un HTTP 429 de Maven Central |
 | Pruebas Python y contratos | `test-dsm` en verde; contratos OK; el PR #19 demuestra que el CI rechaza un cambio incompatible |
 | SAST (SpotBugs, Semgrep, Bandit, CodeQL) | En verde tras fijar acciones por SHA, aislar Actuator y documentar una excepción |
 | SCA (Trivy, pip-audit) | Trivy bloqueó la imagen del lab (4 HIGH de Ubuntu; 16 HIGH y 6 CRITICAL de bibliotecas) y la del agente (9 HIGH de Debian). Tras los parches, ambas aprobaron |
@@ -25,7 +25,8 @@
 | Actuator expuesto en el puerto de la API | **Arreglado** | Puerto de administración interno; el scrape se verifica en CI |
 | Eco del `X-Request-Id` inválido en Kong | **Arreglado** | Normalizador previo a la correlación; humo 26/26 |
 | Versión en la cabecera `Server` (ZAP) | **Aceptado solo en laboratorio** | Bajo riesgo en un entorno aislado; se reevalúa antes de exponerlo |
+| Actuador por defecto (`/dispatch`): el lab elige el robot | **Condición** | Se aprobó AMR-01 y un pedido salió con AMR-03; para ejecutar se usa `lp_dsm.actuator` (`POST /api/trips`) |
 
 ## Decisión: ¿se despliega?
 
-**A staging, sí: todas las puertas del CI están en verde. A producción, todavía no.** Faltan: aprobador individual autenticado (`X-Approver` es texto sin autenticar), reversa ensayada en staging (el CD solo tiene un paso de ejemplo), protección de rama en `main`, deduplicación en los consumidores de eventos y la política de Redis degradado probada con varias réplicas. El agente sigue en nivel 1.
+**Apto para staging (todas las puertas en verde), aunque ese entorno aún no existe. A producción, todavía no.** Faltan aprobador autenticado (`X-Approver` es texto), reversa ensayada, protección de `main`, deduplicación en los consumidores de eventos y Redis degradado probado con varias réplicas. El agente sigue en nivel 1.

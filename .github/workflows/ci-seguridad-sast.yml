@@ -25,7 +25,7 @@ jobs:
       - run: pip install bandit
       # Falla con hallazgos de severidad MEDIA o ALTA. Exclusiones y su razón: .bandit
       - run: >
-          bandit -r base/agent base/decision_lab deberes contracts/tools base/lakehouse
+          bandit -r base/agent base/decision_lab deberes contracts/tools base/lakehouse frontend
           -c .bandit -x '*/tests/*,deberes/bases-de-datos/ci/*' -ll
 
   spotbugs:
