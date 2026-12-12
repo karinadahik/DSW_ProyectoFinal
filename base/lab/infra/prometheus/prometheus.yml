@@ -1,5 +1,8 @@
 global:
   scrape_interval: 5s
+  # Prometheus 3.0 repite «escaping=allow-utf-8» en su cabecera Accept y Spring 7.1 (Boot 4.2) rechaza esa
+  # cabecera con un 500. Pedir los formatos clásicos de texto evita esa cabecera; las métricas son las mismas.
+  scrape_protocols: [OpenMetricsText1.0.0, PrometheusText0.0.4]
 
 scrape_configs:
   - job_name: logistpulse-api

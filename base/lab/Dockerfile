@@ -1,5 +1,5 @@
 # ---- Etapa 1: compilar ----
-FROM maven:3.10.0-eclipse-temurin-27 AS build
+FROM maven:3.10.0-eclipse-temurin-25 AS build
 WORKDIR /build
 COPY pom.xml .
 # capa cacheada mientras el pom no cambie
@@ -8,7 +8,7 @@ COPY src ./src
 RUN mvn -B -q -DskipTests package
 
 # ---- Etapa 2: ejecutar ----
-FROM eclipse-temurin:24-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \

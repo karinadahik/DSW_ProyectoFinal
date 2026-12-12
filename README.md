@@ -10,7 +10,8 @@ Un **sistema de decisión logística** cuyo objetivo es **reducir despachos fall
 | Nota de auditoría de la entrega (1 página) | [`entrega-final/07-nota-auditoria.md`](entrega-final/07-nota-auditoria.md) |
 | Evidencia: diagnóstico, validación técnica, simulaciones, auditoría del pipeline y de cierre | [`entrega-final/01`](entrega-final/01-diagnostico.md) a [`05`](entrega-final/05-auditoria-cierre.md) |
 | Consola web de despacho (el agente propone, una persona aprueba) | [`frontend/`](frontend/README.md) |
-| Diapositivas, video de la demostración y guion de la exposición | Se entregan aparte, en D2L |
+| Guion de la exposición | [`entrega-final/GUION_EXPOSICION.md`](entrega-final/GUION_EXPOSICION.md) |
+| Diapositivas y video de la demostración | Se entregan en D2L |
 
 **Estado verificado de esta rama (11-12-2026),** con los mismos pasos que corre el CI:
 
@@ -22,6 +23,7 @@ Un **sistema de decisión logística** cuyo objetivo es **reducir despachos fall
 | Contratos | `validate_contracts.py` OK; Spectral sin errores; el PR #19 demuestra que el CI bloquea un cambio incompatible |
 | Stack vivo (Docker + Kong) | Humo del lab OK; 5/5 pruebas de contrato contra el lab; humo de seguridad 26/26 (401, 403, 429, `X-Request-Id`) |
 | SAST y SCA | SpotBugs, Semgrep (0 hallazgos), Bandit, pip-audit y Trivy sin hallazgos bloqueantes; CodeQL en verde en GitHub |
+| Dependencias (12-12-2026) | Los 17 PR de Dependabot integrados (Spring Boot 4.2, Python 3.13, pandas 3…) y probados con el sistema y el lakehouse levantados; tres fallas corregidas ([`05`](entrega-final/05-auditoria-cierre.md#actualización-12-de-diciembre-dependencias-al-día)) |
 
 **No verificado:** despliegue real a staging o producción y su reversa (CD tiene pasos de ejemplo), indicadores DORA,
 escaneo activo de ZAP, identidad autenticada de quien aprueba (`X-Approver` es texto) y el adaptador del modelo de

@@ -92,7 +92,7 @@ En MinIO, la telemetría histórica aparece en `lake-raw/telemetry/dt=AAAA-MM-DD
 | Fallos de red al descargar imágenes dentro de Codespaces (DNS, *pull access denied*, tiempos de espera) | Red anidada de Docker-in-Docker | Reintenta `docker compose pull`; si persiste, reconstruye el Codespace (**Rebuild Container**) o usa la opción local |
 | `port is already allocated` (5432, 3000, 9000…) | Otro servicio usa ese puerto | Detén el otro servicio o cambia el puerto de la izquierda en `docker-compose.yml` (p. ej. `"5433:5432"`) |
 | Contenedor `redpanda` reiniciándose o *unhealthy* | Memoria insuficiente | Sube la RAM de Docker a 8 GB; como alternativa, omite `make stream` (el DW y los dashboards históricos funcionan sin streaming) |
-| `minio` *unhealthy* | Versión de imagen sin `mc ready` | En `docker-compose.yml` fija una versión reciente de `minio/minio` o reemplaza el healthcheck por `curl -f http://localhost:9000/minio/health/live` |
+| `pull access denied for minio/minio` | MinIO retiró sus imágenes comunitarias de Docker Hub | El `docker-compose.yml` ya usa `cgr.dev/chainguard/minio` (misma versión comunitaria, con `mc`); si una copia vieja usa `minio/minio`, cambia esa línea |
 | `seed`/`etl` fallan con *connection refused* | Postgres o MinIO aún arrancando | Espera 20 s y repite; confirma con `docker compose ps` |
 | `[ml] pocos datos históricos` | Se ejecutó `ml` antes de `seed` y `etl` | Ejecuta `make seed etl ml` en ese orden |
 | Grafana sin datos en el panel de tiempo real | Streaming apagado | `make stream`; espera 1–2 minutos |
