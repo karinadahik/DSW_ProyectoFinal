@@ -35,7 +35,9 @@ services:
 
   # ---------- Data Lake (S3 compatible) ----------
   minio:
-    image: minio/minio:latest
+    # MinIO dejó de publicar imágenes comunitarias (minio/minio y minio/mc ya no existen en Docker Hub ni en Quay).
+    # Chainguard compila la misma versión comunitaria y la imagen trae minio, mc y sh: sirve también a minio-init.
+    image: cgr.dev/chainguard/minio:latest
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minioadmin
@@ -49,7 +51,7 @@ services:
       retries: 20
 
   minio-init:
-    image: minio/mc:latest
+    image: cgr.dev/chainguard/minio:latest
     depends_on:
       minio: { condition: service_healthy }
     entrypoint: >

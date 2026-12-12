@@ -71,7 +71,7 @@ def test_b4_lab_order_ddl():
 
 # ---- B5 · pruebas de privilegios
 def test_b5_privilege_tests():
-    sql = read("sql/13_privilege_tests.sql")
+    sql = read("sql/16_privilege_tests.sql")
     parse(sql)
     assert re.search(r"SET (SESSION |LOCAL )?ROLE lp_agent", sql, re.I)
     assert re.search(r"DELETE FROM agent\.audit_event", sql, re.I) and re.search(r"UPDATE agent\.audit_event", sql, re.I)
@@ -112,5 +112,5 @@ def test_b6_checks_cover_each_new_stage():
 
 
 def test_b6_privilege_tests_cover_inventory():
-    sql = read("sql/13_privilege_tests.sql")
+    sql = read("sql/16_privilege_tests.sql")
     assert "inv.stock_movement" in sql and "inv.purchase_order" in sql

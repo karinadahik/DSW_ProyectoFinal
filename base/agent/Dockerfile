@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
@@ -7,7 +7,8 @@ WORKDIR /app
 COPY pyproject.toml .
 COPY lpagent ./lpagent
 COPY fixtures ./fixtures
-RUN pip install ".[pg]" && useradd --system --no-create-home agent
+# pip solo hace falta para instalar: se quita para que la imagen no lleve sus dependencias empaquetadas (Trivy).
+RUN pip install ".[pg]" && pip uninstall -y pip && useradd --system --no-create-home agent
 USER agent
 EXPOSE 8090
 CMD ["python", "-m", "lpagent.server"]

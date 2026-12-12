@@ -51,7 +51,7 @@ La API tiene clave por cliente con permisos, límite de tasa, `X-Request-Id` y u
 
 ## Cómo se pone a funcionar (cualquier materia)
 ```bash
-make test                         # 309 pruebas deben pasar, sin Docker
+make test                         # 323 pruebas deben pasar, sin Docker
 make decision-lab                 # KPIs: fallidos, SLA, costo, horas-persona (simulación)
 make autonomia                    # nivel 1 vs nivel 2 de autonomía
 make cadena                       # cadena completa: inventario → pedidos → reposición → packing → despacho, una etapa a la vez

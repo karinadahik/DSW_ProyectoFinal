@@ -71,4 +71,43 @@ Se contrastaron los registros de despliegue de GitHub (`/deployments`, producci�
 - **Aceptar justificadamente para el laboratorio:** aviso bajo de versión en cabecera `Server` del ZAP pasivo, acotado al entorno de aula. La prueba pasiva y las comprobaciones HTTP respaldan ese alcance. El escaneo activo no forma parte de esa evidencia.
 - **Condición pendiente para producción:** CI verificable en la versión candidata, protección de rama, aprobador individual autenticado, deduplicación y compatibilidad de eventos, modo degradado Redis ensayado y reversa comprobada en staging. Mantener estas condiciones junto con la [propuesta de velocidad y seguridad](06-analisis-estrategico-B.md).
 
-Esta auditoría es de lectura y contrasta ejecuciones ya realizadas. No se lanzaron reintentos ni se alteró el flujo de entrega.
+El corte de auditoría anterior se limitó a ejecuciones ya realizadas. El seguimiento autorizado se documenta a continuación.
+
+## Seguimiento en fix/cierre-ci
+
+**CI Lab recuperado en el mismo SHA.** Se relanzó solo el job de imagen de `b4fdca3`. El segundo intento aprobó la construcción Docker y Trivy. El job duró **107 s** (16:21:29 a 16:23:16 de Ecuador), con recuperación confirmada **46 min 12 s** después del 429 registrado. La medición de primer intento queda intacta. Si se toma la conclusión más reciente de cada workflow de esa misma muestra, `main` queda en **8/9**. El reintento único recuperó la corrida, por lo que no se incorporaron cambios al Dockerfile ni al workflow de Lab. Caché y reintentos automáticos quedan como opción si el límite se repite. [Imagen y Trivy, intento 2](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48641617716/job/149523953002)
+
+**CI BD.** El commit `d64c47b` mueve únicamente el comentario y los dos `GRANT` de `agent` a `99_grants.sql`, después de crear `lp_reader`. Docker PostgreSQL 16 con datos nuevos y el runner del PR completaron la inicialización. El PR aprobó unitarias y seed mínimo, pero el job PostgreSQL quedó rojo en `db_apply.sh`: el runner intenta ejecutarlo directamente y Git lo registra con modo `100644` (salida 126). `db_check.sh` también está en modo `100644`. [PR borrador](https://github.com/karinadahik/DSW_ProyectoFinal/pull/25) · [Job PostgreSQL](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48650838638/job/149525481876)
+
+**Verificación local diferenciada.** Se invocó `db_apply.sh` con Bash y quedó expuesto un segundo bloqueo: `13_privilege_tests.sql` consulta `inv.stock_level` antes de que lo cree `14_inventory_chain.sql`. Solo en el contenedor de diagnóstico, se ejecutó `14 → 13 → 15` tras los scripts `10–12`. Pasaron **11/11** controles del Data Trust Gate, la comprobación de lectura sin escritura ni creación de objetos de `lp_reader`, los permisos acotados de `lp_agent` y `e2e_pg.py`. El Data Trust Gate y el E2E siguen omitidos en Actions. Para cerrar CI BD, queda por autorizar la invocación explícita con Bash o el modo ejecutable, y ordenar el test de privilegios después de crear sus tablas, conservando los controles.
+
+El PR también expuso el fallo de Dependency Review porque el repositorio no tiene disponible el grafo de dependencias. Los demás jobs de SAST y CodeQL aprobaron. Habilitar o verificar Dependency Graph queda fuera de estas dos correcciones. [SAST del PR](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48650838595) · [CodeQL](https://github.com/karinadahik/DSW_ProyectoFinal/actions/runs/48650838650)
+
+## Actualización 11 de diciembre
+
+**CI BD cerrado.** El PR #26 hizo ejecutables `db_apply.sh` y `db_check.sh` y renombró las pruebas de privilegio a `16_privilege_tests.sql`, después de crear `inv`. En la rama de entrega, PostgreSQL 16 completa la inicialización, los scripts del deber, **11/11** controles del Data Trust Gate y el E2E del agente con mínimo privilegio. **Dependency Review** aprueba en los PR recientes (PR #29). La cobertura JaCoCo con el código final es **68,27 %** (725 de 1062 líneas); el 68,43 % citado arriba corresponde al commit auditado.
+
+## Actualización 12 de diciembre: dependencias al día
+
+Integramos los 17 PR de Dependabot en `entrega-final` y los probamos con el sistema levantado: Spring Boot 4.2.0,
+JaCoCo 0.8.16, SpotBugs 4.10.5.0, Find Security Bugs 1.14.0, Python 3.13 en el agente y el lakehouse, pandas 3,
+duckdb 2, scikit-learn 1.9, pyarrow 26, matplotlib 3.11 y las acciones `checkout` 7, `upload-artifact` 7,
+`dependency-review` 5 y `docker/login` 4. Las pruebas encontraron cuatro fallas, corregidas en su origen:
+
+| Falla | Causa | Corrección |
+|---|---|---|
+| El lab no compila con Spring Boot 4.2 | `spring-boot-starter-amqp` ya no trae `spring-rabbit` | `spring-boot-starter-rabbitmq` en `base/lab/pom.xml` |
+| Prometheus no lee las métricas del lab (HTTP 500) | Prometheus 3.0 repite `escaping=allow-utf-8` en `Accept` y Spring 7.1 rechaza esa cabecera | `scrape_protocols` en `base/lab/infra/prometheus/prometheus.yml` |
+| El lakehouse no arranca en una máquina nueva | MinIO retiró `minio/minio` y `minio/mc` de Docker Hub y Quay | `cgr.dev/chainguard/minio` (la misma versión comunitaria, con `mc`) |
+| Trivy marca la imagen del agente (Python 3.13): `msgpack`, `setuptools` y `urllib3` vulnerables | Son copias empaquetadas dentro de `pip` | `base/agent/Dockerfile` desinstala `pip` tras instalar el agente; Trivy queda en 0 |
+
+Las imágenes del lab usan Java 25 LTS para compilar y ejecutar; Dependabot proponía JDK 27 y Java 24, que no son LTS
+(Java 24 ya no recibe parches). El CI sigue compilando y probando con Java 21, y ese bytecode corre en 25.
+
+Resultado con todo integrado: `mvn verify` 49/49 y 73,29 % (con la prueba de métricas HTTP); SpotBugs sin hallazgos; agente 21, decisión 27 y consola 14
+con Python 3.13; DSM 24 (5 en vivo); contratos 28; humo de seguridad 26/26; humo del lab OK; Prometheus lee el lab y
+el agente; el lakehouse completa la carga (4.000 pedidos), el ETL (3.870 filas en el DW) y el ML (AUC 0,673).
+**También corregido:** el panel «HTTP: peticiones/s por estado» de Grafana estaba vacío, porque Spring Boot solo mide
+Spring MVC y la API usa Jersey. `HttpMetricsConfig` registra el `ServerHttpObservationFilter` de Spring sobre `/api/*`
+(incluye los 401, 403 y 429) y `HttpMetricsConfigTest` lo comprueba. El agente usa por defecto el actuador de viajes
+(`lp_dsm.actuator`), que ejecuta el robot aprobado; el anterior (`/dispatch`) dejaba elegir al lab.

@@ -2,7 +2,7 @@
 
 > **Empiecen por `HOJA_DE_ACCIONES.md`** (1 página): pasos exactos, qué deben ver y las decisiones a defender.
 
-**Qué es:** la pieza de Teoría del proyecto final LOGISTPULSE, **ya implementada y probada** (186 pruebas verdes). Su trabajo es **entenderla, ejecutarla, exponerla y decidir con criterio estratégico** cuánta garantía puede prometer el negocio. Es independiente de los otros deberes.
+**Qué es:** la pieza de Teoría del proyecto final LOGISTPULSE, **ya implementada y probada** (185 pruebas verdes y 1 omitida). Su trabajo es **entenderla, ejecutarla, exponerla y decidir con criterio estratégico** cuánta garantía puede prometer el negocio. Es independiente de los otros deberes.
 
 **Dónde se conecta:** el agente de despacho elige un robot y varios pedidos; el orden de las paradas es **TSP en versión de decisión** (¿existe un ciclo que visite todas las paradas con costo ≤ batería − reserva?), problema **NP-completo**. La matriz de costos sale de Dijkstra sobre la grilla (clase **P**).
 
@@ -41,7 +41,7 @@ El notebook usa los pedidos pendientes reales (`ods.orders` en `CREATED`) del de
 
 ## Ponerlo a funcionar (10 min)
 ```bash
-make test-teoria                                      # 186 pruebas
+make test-teoria                                      # 185 pruebas (+1 omitida)
 cd deberes/teoria-computacion && python -m np_lab.bench tsp 6 7 8 9 10 11 12   # reproduzcan la tabla
 make agent-local LP_SOLVER_PLUGIN=np_lab.plugin:build # el agente usa SU solver
 ```

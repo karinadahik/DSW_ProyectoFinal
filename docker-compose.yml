@@ -26,7 +26,7 @@ services:
       LP_SOLVER_PLUGIN: ${LP_SOLVER_PLUGIN:-}       # Teoría:  np_lab.plugin:build
       LP_DATA_PLUGIN: ${LP_DATA_PLUGIN:-}           # BD:      lp_db.plugin:build
       LP_AUDIT_PLUGIN: ${LP_AUDIT_PLUGIN:-}         # BD:      lp_db.plugin:build_sink
-      LP_ACTUATOR_PLUGIN: ${LP_ACTUATOR_PLUGIN:-}   # DSM:     lp_dsm.actuator:build
+      LP_ACTUATOR_PLUGIN: ${LP_ACTUATOR_PLUGIN:-lp_dsm.actuator:build}   # DSM: un POST /api/trips con el robot aprobado
       LP_PLANNER: ${LP_PLANNER:-rule}               # rule | llm (requiere ANTHROPIC_API_KEY y LP_LLM_MODEL)
       PGHOST: postgres
       PGDATABASE: logistpulse

@@ -17,7 +17,7 @@
 | `sql/10_proposal_stop.sql` | **Normalización 1FN**: `order_codes[]` → tabla `agent.proposal_stop (proposal_id, stop_seq)` con PK y FK |
 | `sql/11_mart_agent.sql` | **Mart de KPIs** `mart_agent.kpis` (propuestas, tasa de aceptación, % de fallback, uso del presupuesto) |
 | `sql/12_lab_ingest.sql` | Destino de la **ingesta idempotente** `ods.lab_order` (PK = code) |
-| `sql/13_privilege_tests.sql` | **Pruebas de mínimo privilegio**: `lp_agent` intenta `DELETE/UPDATE` y debe recibir `insufficient_privilege` |
+| `sql/16_privilege_tests.sql` | **Pruebas de mínimo privilegio**: `lp_agent` intenta `DELETE/UPDATE` y debe recibir `insufficient_privilege` |
 | `sql/14_inventory_chain.sql` · `15_inventory_seed.sql` | **Inventario → reposición → packing**: `inv.sku`, `stock_level`, `stock_movement` (libro de solo inserción), `purchase_order`, `packing_job/box` y vistas `mart_ops.v_stock_coverage` / `v_packing_efficiency`; datos sintéticos de 12 SKU |
 | `checks/dq_01…11` | **Data Trust Gate**: 11 controles (consistencia, oportunidad, completitud, validez, unicidad); fila devuelta = falla |
 | `lp_db/` | Adaptadores del agente (`PgPriority` con TTL, `PgSink` de auditoría) e `ingest_orders` (upsert parametrizado, commit/rollback) |
@@ -31,9 +31,9 @@ El lakehouse es **consumidor** de `order.dispatched`, `trip.created` y `proposal
 make up && make lakehouse-data     # lakehouse con datos
 make db-apply                      # aplica sql/10–15 (idempotentes: pueden repetirse)
 make db-check                      # corre los 11 controles: deben decir OK
-make test-bd                       # 11 pruebas (sintaxis con pglast; no requieren Docker)
+make test-bd                       # 14 pruebas (7 usan pglast; no requieren Docker)
 ```
-Sin Docker: `make test-bd` valida estructura y sintaxis. **La semántica contra Postgres real la comprueba el CI (`ci-bd`) y ustedes con `make db-apply db-check`**; el docente no pudo ejecutarla.
+Sin Docker: `make test-bd` valida estructura y sintaxis. **La semántica contra Postgres real la comprueba el CI (`ci-bd`) y ustedes con `make db-apply db-check`**; `ci-bd` la ejecuta: 11/11 controles y E2E con mínimo privilegio.
 
 ## Qué deben exponer (12 min) — guion sugerido
 1. **Modelo** (2 min): por qué `order_codes[]` viola 1FN y qué se gana con `proposal_stop`; por qué **no hay FK** a `master.customer` (el seed hace `TRUNCATE`) y cómo se compensa (DQ-01).

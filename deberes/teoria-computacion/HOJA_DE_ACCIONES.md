@@ -5,7 +5,7 @@
 ## Pasos (≈ 30 min)
 | # | Acción | Comando | Deben ver |
 |---|---|---|---|
-| 1 | Verificar que todo funciona | `make test-teoria` | 186 pruebas en verde |
+| 1 | Verificar que todo funciona | `make test-teoria` | 185 pruebas en verde (+1 omitida) |
 | 2 | Ver cuánto crece el costo de la ruta exacta | `cd deberes/teoria-computacion && python -m np_lab.bench tsp 6 7 8 9 10 11 12` | tabla: el tiempo exacto se dispara; la heurística no |
 | 3 | Ver el efecto en el negocio | `make decision-lab` | tabla de fallidos, SLA, costo y horas-persona |
 | 4 | Elegir nivel de autonomía | `make autonomia` | tabla nivel 1 vs nivel 2 (`docs/RESULTADOS_LAB_DECISION.md`) |

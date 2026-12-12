@@ -32,6 +32,8 @@ Puertos y adaptadores: el agente depende de tres interfaces; cada deber aporta *
 5. **El lab no tenía CI/CD:** se añadió pipeline base para todos los componentes y CD por etiqueta.
 
 ## 6. Qué se verificó y qué no
+> Estado al preparar el material base. Después el equipo verificó el Java (`mvn verify` 48/48), el SQL (`ci-bd`), el stack y los workflows: ver el README raíz y `entrega-final/02-validacion-tecnica.md`.
+
 | Verificado aquí | No se pudo verificar aquí (sin Docker daemon, sin Maven Central, sin Postgres) |
 |---|---|
 | 21 pruebas del agente (incluye un modelo de lenguaje **simulado**: alucinaciones, límite de pasos, validador, respaldo, aprobación humana, API HTTP) | Compilación y pruebas Java del lab (`mvn verify`): `TripTx`, `TripService`, Outbox, JaCoCo, 7 pruebas nuevas. **Maven no resuelve dependencias aquí; el Java es código sin compilar** |

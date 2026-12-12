@@ -19,27 +19,27 @@ jobs:
     name: SAST Python (Bandit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with: {python-version: '3.12'}
       - run: pip install bandit
       # Falla con hallazgos de severidad MEDIA o ALTA. Exclusiones y su razón: .bandit
       - run: >
-          bandit -r base/agent base/decision_lab deberes contracts/tools base/lakehouse
+          bandit -r base/agent base/decision_lab deberes contracts/tools base/lakehouse frontend
           -c .bandit -x '*/tests/*,deberes/bases-de-datos/ci/*' -ll
 
   spotbugs:
     name: SAST Java (SpotBugs + Find Security Bugs)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: {distribution: temurin, java-version: '21', cache: maven}
       - run: mvn -B -Psast -DskipTests compile spotbugs:check
         working-directory: base/lab
       - name: Informe de SpotBugs
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spotbugs-report
           path: base/lab/target/spotbugsXml.xml
@@ -53,7 +53,7 @@ jobs:
       security-events: write
     container: {image: semgrep/semgrep}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: >
           semgrep scan --metrics=off --error --sarif --output semgrep.sarif
           --config p/owasp-top-ten --config p/java --config p/python --config p/dockerfile --config p/secrets .
@@ -66,7 +66,7 @@ jobs:
     name: SCA Python (pip-audit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with: {python-version: '3.12'}
       - run: pip install pip-audit
@@ -84,7 +84,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Bloquea: vulnerabilidades CRITICAL/HIGH con corrección disponible (pom.xml, pyproject, requirements) y SECRETOS.
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -112,7 +112,7 @@ jobs:
     name: SCA de la imagen del agente (Trivy)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with: {context: base/agent, push: false, load: true, tags: 'logistpulse-agent:ci'}
@@ -128,7 +128,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Requiere activar "Dependency graph" en Settings > Code security (ver docs/SEGURIDAD_CICD.md)
-      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v4
         with: {fail-on-severity: high}

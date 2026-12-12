@@ -70,10 +70,12 @@ Y un efecto colateral importante que el trabajo de seguridad destapó: al exigir
 - No busca secretos en el **historial** de git (solo el árbol actual); para eso se añade Gitleaks en modo historial.
 - No es una prueba de penetración: ZAP automatizado encuentra una parte de los problemas, no la lógica de negocio.
 - La **autorización de personas** no existe: `X-Approver` es un texto. El gateway autentica *clientes*, no *personas*.
-- No genera SBOM ni firma imágenes; las acciones de GitHub se fijan por etiqueta, no por SHA (Dependabot las mantiene al día; fijarlas por SHA es el siguiente endurecimiento).
+- No genera SBOM ni firma imágenes; las acciones de GitHub están fijadas por SHA y Dependabot las mantiene al día.
 - Un 429 del gateway tiene cuerpo `{"message":"RATE_LIMITED"}` y uno del servicio usa el esquema `Error`; el contrato lo documenta pero no los unifica.
 
 ## 7. Qué está verificado y qué no
+
+> Estado al preparar el material. Después corrieron en GitHub Actions SpotBugs, Semgrep, Bandit, pip-audit, Trivy, CodeQL y el DAST (humo 26/26 y ZAP pasivo), todos en verde; sigue sin ejecutarse el escaneo activo de ZAP. Ver `entrega-final/04-auditoria-pipeline.md` y `07-nota-auditoria.md`.
 
 **Ejecutado aquí:** Bandit y pip-audit (reales); el script Lua del límite contra un Redis 7 real; la lógica Java del token bucket y de las claves compilada y ejecutada con `javac`, y los tres filtros compilados y ejecutados contra *stubs* de JAX-RS/Spring escritos a mano; `docker compose config` de todos los perfiles; sintaxis YAML/XML de todos los archivos nuevos; las pruebas de contrato, de gateway y del script de humo (este último contra un servidor falso con fallos inyectados, para comprobar que detecta cada incumplimiento).
 

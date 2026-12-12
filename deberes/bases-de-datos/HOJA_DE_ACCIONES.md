@@ -12,7 +12,7 @@
 | 5 | Ver el nivel de autonomía | `make autonomia` | tabla nivel 1 vs nivel 2 |
 | 6 | Elegir UN escenario (A, B o C) y responderlo en `informe/PLANTILLA_ANALISIS.md` | — | informe |
 
-Sin Docker: `make test-bd` (11 pruebas) valida estructura y sintaxis; la semántica contra Postgres real la confirma el CI o el paso 3.
+Sin Docker: `make test-bd` (14 pruebas) valida estructura y sintaxis; la semántica contra Postgres real la confirma el CI o el paso 3.
 
 **La cadena completa** (inventario → pedidos → reposición → packing → delivery): `make cadena` muestra qué aporta cada etapa en falta de producto, error de empaque, fallidos, SLA y costo. Es simulación con supuestos; el escenario «Cadena» del README la usa.
 

@@ -62,6 +62,3 @@ GRANT SELECT ON agent.v_customer_priority TO lp_agent;
 GRANT SELECT, INSERT, UPDATE (status, decided_by) ON agent.proposal TO lp_agent;
 GRANT INSERT ON agent.audit_event TO lp_agent;
 GRANT USAGE ON SEQUENCE agent.audit_event_event_id_seq TO lp_agent;
--- Lectura para autoservicio (Grafana, estudiantes)
-GRANT USAGE ON SCHEMA agent TO lp_reader;
-GRANT SELECT ON ALL TABLES IN SCHEMA agent TO lp_reader;
