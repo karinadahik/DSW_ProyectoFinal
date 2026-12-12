@@ -41,6 +41,8 @@ paths:
     get:
       operationId: listRobots
       x-required-scope: read
+      parameters:
+        - {name: site, in: query, required: true, schema: {type: string}}
       responses:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
