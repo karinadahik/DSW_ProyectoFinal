@@ -6,5 +6,5 @@ pyarrow>=26.0.1
 scikit-learn>=1.9.1,<2
 confluent-kafka>=2.5
 duckdb>=2.0.1
-jupyterlab>=4
+jupyterlab>=4.6.7
 matplotlib>=3.11.2
