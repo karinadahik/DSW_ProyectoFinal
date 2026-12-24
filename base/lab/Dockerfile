@@ -1,5 +1,5 @@
 # ---- Etapa 1: compilar ----
-FROM maven:3.10.0-eclipse-temurin-25 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /build
 COPY pom.xml .
 # capa cacheada mientras el pom no cambie
